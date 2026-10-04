@@ -22,10 +22,8 @@ npm-debug.log*
 .env.*
 !.env.example
 
-# Local agent config
+# Local tool config
+.[c]laude/
 
 # Vercel
 .vercel/
-
-# Local tool config
-.[c]laude/
