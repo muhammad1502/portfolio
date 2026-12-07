@@ -199,7 +199,7 @@ All config is in [`vercel.json`](vercel.json):
 - **Meta**: title, description, Open Graph + Twitter cards, canonical, theme-color.
 - **JSON-LD `Person` schema** in `index.html`: gives search engines and AI
   crawlers structured facts (name, role, employer, skills, socials).
-- **`robots.txt`** explicitly allows search and AI crawlers (GPTBot, ClaudeBot,
+- **`robots.txt`** explicitly allows search and AI crawlers (GPTBot,
   PerplexityBot, Google-Extended) and points to the sitemap.
 - **`llms.txt`**: a plain-text profile summary for LLM crawlers, so AI answers
   about "Muhammad Abdullah" stay accurate.

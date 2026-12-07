@@ -466,7 +466,7 @@ for (const colorScheme of ['light', 'dark']) {
   const { ctx, page, errors } = await open();
   const btns = page.locator('#cases .button');
   const n = await btns.count();
-  check(n === 6, 'six case study buttons ' + n);
+  check(n === 8, 'eight case study buttons ' + n);
   // Client and people names that must never be published, stored only as
   // truncated SHA-256 fingerprints so this public file doesn't reveal them.
   // Add one: node -e "console.log(require('crypto').createHash('sha256').update('name in lowercase').digest('hex').slice(0,16))"
