@@ -54,6 +54,10 @@
   --divider: #d2d2d7;
   --fill-quiet: #e8e8ed;
   --accent-note: #b64400;
+  /* Highlight: non-interactive data and category accents only (stat values,
+     metric emphasis, card kickers). Never on anything clickable; blue stays
+     the interactive colour. */
+  --highlight: #007769;
 
   /* Buttons. Light: Apple blue with white text. Dark: inverted to a light pill
      with dark text (white on the brighter dark-mode blue would fail WCAG AA). */
@@ -97,6 +101,7 @@
   --divider: #424245;
   --fill-quiet: #333336;
   --accent-note: #ff8a3d;
+  --highlight: #2dd4bf;
 
   --btn-bg: #f5f5f7;
   --btn-bg-hover: #ffffff;
@@ -254,7 +259,7 @@ main:focus {
 }
 
 .metric {
-  color: var(--text);
+  color: var(--highlight);
   font-weight: 600;
 }
 
@@ -680,7 +685,7 @@ main:focus {
 }
 
 .about-copy .metric {
-  color: var(--text);
+  color: var(--highlight);
 }
 
 /*
@@ -695,7 +700,7 @@ main:focus {
 
 .tile-eyebrow {
   margin-bottom: 8px;
-  color: var(--text-2);
+  color: var(--highlight);
   font-size: 17px;
   line-height: 1.2353641176;
   font-weight: 600;
@@ -747,6 +752,7 @@ main:focus {
 
 .stat-value {
   display: inline-grid;
+  color: var(--highlight);
   font-family: var(--font-display);
   font-size: 40px;
   line-height: 1.1;
@@ -1803,6 +1809,10 @@ main:focus {
 
 .scroll-fx .about-copy [data-word].is-lit {
   color: var(--text);
+}
+
+.scroll-fx .about-copy [data-word].metric.is-lit {
+  color: var(--highlight);
 }
 
 /*

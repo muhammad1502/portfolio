@@ -729,6 +729,87 @@ for (const colorScheme of ['light', 'dark']) for (const width of [1440, 390]) {
   await ctx.close();
 }
 
+// ---------- 10a. highlight accent: teal only on non-interactive data and category labels ----------
+const highlightProbe = (scopeSel) => {
+  const scope = scopeSel ? document.querySelector(scopeSel) : document;
+  const toRgb = (c) => { const d = document.createElement('i'); d.style.color = c; document.body.append(d); const v = getComputedStyle(d).color; d.remove(); return v; };
+  const parse = (c) => { const m = c.match(/[\d.]+/g).map(Number); return { r: m[0], g: m[1], b: m[2], a: m[3] ?? 1 }; };
+  const lum = ({ r, g, b }) => { const f = (v) => { v /= 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; }; return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b); };
+  // Effective background: blend each translucent layer over the one beneath it.
+  const bgOf = (el) => {
+    const layers = [];
+    for (let n = el; n; n = n.parentElement) { const c = parse(getComputedStyle(n).backgroundColor); if (c.a > 0) { layers.push(c); if (c.a === 1) break; } }
+    let base = { r: 255, g: 255, b: 255 };
+    if (!layers.length || layers[layers.length - 1].a < 1) base = parse(getComputedStyle(document.documentElement).backgroundColor);
+    for (const l of layers.reverse()) base = { r: l.r * l.a + base.r * (1 - l.a), g: l.g * l.a + base.g * (1 - l.a), b: l.b * l.a + base.b * (1 - l.a) };
+    return base;
+  };
+  const ratio = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+  const root = getComputedStyle(document.documentElement);
+  const hl = toRgb(root.getPropertyValue('--highlight').trim());
+  const link = toRgb(root.getPropertyValue('--link').trim());
+  const btnBg = toRgb(root.getPropertyValue('--btn-bg').trim());
+  const outline = toRgb(root.getPropertyValue('--btn-outline').trim());
+  const out = { hl, groups: {}, wrong: [], interactive: [], minRatio: Infinity, worst: '' };
+  for (const [name, sel] of [['stat values', '.stat-value'], ['metric emphasis', '.metric'], ['kind eyebrows', '.tile-eyebrow']]) {
+    const els = [...scope.querySelectorAll(sel)].filter((e) => e.getClientRects().length);
+    out.groups[name] = els.length;
+    for (const e of els) {
+      const c = getComputedStyle(e).color;
+      if (c !== hl) out.wrong.push(`${name}: ${e.textContent.trim().slice(0, 20)} = ${c}`);
+      if (e.closest('a, button, [role="button"], summary, label, input, select, textarea')) out.interactive.push(`${name} inside a control: ${e.textContent.trim().slice(0, 20)}`);
+      const r = ratio(parse(c), bgOf(e));
+      if (r < out.minRatio) { out.minRatio = r; out.worst = `${name} "${e.textContent.trim().slice(0, 20)}"`; }
+    }
+  }
+  // Controls never pick up the highlight colour (text, fill or border).
+  for (const e of scope.querySelectorAll('a, button, [role="button"], input, summary')) {
+    if (!e.getClientRects().length) continue;
+    const s = getComputedStyle(e);
+    if ([s.color, s.backgroundColor, s.borderTopColor, s.outlineColor].includes(hl)) out.interactive.push(`control uses highlight: ${e.className || e.tagName} "${e.textContent.trim().slice(0, 20)}"`);
+  }
+  const shown = (sel) => [...scope.querySelectorAll(sel)].filter((e) => e.getClientRects().length);
+  out.primaryBtnsBlue = shown('.button:not(.button-secondary)').every((b) => getComputedStyle(b).backgroundColor === btnBg);
+  out.secondaryBtns = shown('.button-secondary').every((b) => getComputedStyle(b).color === outline && getComputedStyle(b).borderTopColor === outline);
+  out.inlineLinks = shown('.contact-card-value').map((a) => getComputedStyle(a).color);
+  out.linksBlue = out.inlineLinks.length > 0 && out.inlineLinks.every((c) => c === link);
+  out.minRatio = Math.round(out.minRatio * 100) / 100;
+  // Card hover spotlight: worst case is the glow's full strength right under the text.
+  const glow = parse(toRgb(root.getPropertyValue('--spotlight').trim()));
+  const tile = parse(toRgb(root.getPropertyValue('--bg-alt').trim()));
+  const under = { r: glow.r * glow.a + tile.r * (1 - glow.a), g: glow.g * glow.a + tile.g * (1 - glow.a), b: glow.b * glow.a + tile.b * (1 - glow.a) };
+  out.hoverRatio = Math.round(ratio(parse(hl), under) * 100) / 100;
+  return out;
+};
+for (const colorScheme of ['light', 'dark']) for (const width of [1440, 390]) {
+  const { ctx, page, errors } = await open({ colorScheme, viewport: { width, height: 900 }, reducedMotion: 'reduce' });
+  await scrollAll(page);
+  const r = await page.evaluate(highlightProbe);
+  const tag = `${colorScheme} ${width}`;
+  check(r.groups['stat values'] >= 4 && r.groups['metric emphasis'] >= 3 && r.groups['kind eyebrows'] >= 8 && r.wrong.length === 0, `${tag}: stat values, metric emphasis and kind eyebrows use --highlight ${r.hl} ${JSON.stringify(r.groups)} ${r.wrong.join(' | ')}`);
+  check(r.interactive.length === 0, `${tag}: nothing interactive uses the highlight colour ${r.interactive.join(' | ')}`);
+  check(r.primaryBtnsBlue && r.secondaryBtns && r.linksBlue, `${tag}: filled buttons keep --btn-bg, outline buttons keep --btn-outline, contact links keep --link (${[...new Set(r.inlineLinks)].join(', ')})`);
+  check(r.minRatio >= 4.5, `${tag}: highlight contrast >= 4.5:1 on page (min ${r.minRatio} at ${r.worst})`);
+  check(r.hoverRatio >= 4.5, `${tag}: highlight contrast >= 4.5:1 under the card hover spotlight (${r.hoverRatio})`);
+  // Inside a case study write-up modal: kicker and metric emphasis on the panel background.
+  await page.locator('#cases .project-card .button').first().click(); await page.waitForTimeout(500);
+  const m = await page.evaluate(() => { const d = document.querySelector('dialog.modal[open]'); return d && { eyebrow: !!d.querySelector('.tile-eyebrow'), metrics: d.querySelectorAll('.metric').length }; });
+  const rm = await page.evaluate(highlightProbe, 'dialog.modal[open]');
+  check(m && m.eyebrow && m.metrics > 0 && rm.wrong.length === 0 && rm.interactive.length === 0 && rm.minRatio >= 4.5, `${tag}: write-up modal kicker and ${m?.metrics} metric runs use --highlight, contrast min ${rm.minRatio} (${rm.worst}) ${rm.wrong.join(' | ')}`);
+  check(errors.length === 0, `${tag}: highlight checks ran with no errors ${errors.join('|')}`);
+  await ctx.close();
+}
+// Count-up in flight still shows the highlight colour.
+for (const colorScheme of ['light', 'dark']) {
+  const { ctx, page } = await open({ colorScheme });
+  const stat = page.locator('.stat-value').first();
+  await stat.scrollIntoViewIfNeeded(); await page.waitForTimeout(1500);
+  await stat.hover(); await page.waitForTimeout(120);
+  const r = await stat.evaluate((e) => ({ color: getComputedStyle(e).color, hl: (() => { const d = document.createElement('i'); d.style.color = getComputedStyle(document.documentElement).getPropertyValue('--highlight'); document.body.append(d); const v = getComputedStyle(d).color; d.remove(); return v; })(), text: e.textContent }));
+  check(r.color === r.hl, `${colorScheme}: stat value is highlight during count-up (${r.text}: ${r.color})`);
+  await ctx.close();
+}
+
 // ---------- 10b. security surface ----------
 {
   const get = async (u) => { const r = await fetch(BASE.replace(/\/$/, '') + u); return { status: r.status, type: r.headers.get('content-type'), csp: r.headers.get('content-security-policy'), body: await r.text() }; };
