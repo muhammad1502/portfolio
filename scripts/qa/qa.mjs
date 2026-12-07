@@ -368,7 +368,7 @@ for (const colorScheme of ['light', 'dark']) {
   const mid = await stat.evaluate((el) => el.querySelector('span[aria-hidden="true"]:not(.stat-value-ghost)').textContent);
   await page.waitForTimeout(1600);
   const end = await stat.evaluate((el) => el.querySelector('span[aria-hidden="true"]:not(.stat-value-ghost)').textContent);
-  check(mid !== '100+' && end === '100+', `hovering a stat replays its count-up (${mid} -> ${end})`);
+  check(mid !== '1,210' && end === '1,210', `hovering a stat replays its count-up (${mid} -> ${end})`);
   check(errors.length === 0, 'desktop extras: no errors ' + errors.join('|'));
   await ctx.close();
 }
