@@ -153,7 +153,18 @@ export default function App() {
                       <Icon className="contact-card-icon" size={28} strokeWidth={1.5} aria-hidden="true" />
                       <span className="contact-card-label">{c.label}</span>
                       <span className="contact-card-value">
-                        {c.value}
+                        {/* A break opportunity before the @ so a long address wraps there on phones, not mid-word. */}
+                        <span>
+                          {c.value.includes('@') ? (
+                            <>
+                              {c.value.slice(0, c.value.indexOf('@'))}
+                              <wbr />
+                              {c.value.slice(c.value.indexOf('@'))}
+                            </>
+                          ) : (
+                            c.value
+                          )}
+                        </span>
                         <ArrowUpRight size={17} strokeWidth={2} aria-hidden="true" />
                       </span>
                       {external && <span className="visually-hidden">, opens in a new tab</span>}

@@ -862,7 +862,12 @@ const highlightProbe = (scopeSel) => {
   const btnBg = toRgb(root.getPropertyValue('--btn-bg').trim());
   const outline = toRgb(root.getPropertyValue('--btn-outline').trim());
   const out = { hl, groups: {}, wrong: [], interactive: [], minRatio: Infinity, worst: '' };
-  for (const [name, sel] of [['stat values', '.stat-value'], ['metric emphasis', '.metric'], ['kind eyebrows', '.tile-eyebrow']]) {
+  // Bold figures outside About stay in the primary text colour, never teal.
+  const text = toRgb(root.getPropertyValue('--text').trim());
+  out.plainMetrics = [...scope.querySelectorAll('.metric')].filter((e) => e.getClientRects().length && !e.closest('.about-copy'));
+  out.plainWrong = out.plainMetrics.filter((e) => getComputedStyle(e).color !== text || getComputedStyle(e).fontWeight !== '600').map((e) => `${e.textContent.trim().slice(0, 20)} = ${getComputedStyle(e).color}`);
+  out.plainMetrics = out.plainMetrics.length;
+  for (const [name, sel] of [['stat values', '.stat-value'], ['About figures', '.about-copy .metric'], ['kind eyebrows', '.tile-eyebrow']]) {
     const els = [...scope.querySelectorAll(sel)].filter((e) => e.getClientRects().length);
     out.groups[name] = els.length;
     for (const e of els) {
@@ -897,16 +902,17 @@ for (const colorScheme of ['light', 'dark']) for (const width of [1440, 390]) {
   await scrollAll(page);
   const r = await page.evaluate(highlightProbe);
   const tag = `${colorScheme} ${width}`;
-  check(r.groups['stat values'] >= 4 && r.groups['metric emphasis'] >= 3 && r.groups['kind eyebrows'] >= 8 && r.wrong.length === 0, `${tag}: stat values, metric emphasis and kind eyebrows use --highlight ${r.hl} ${JSON.stringify(r.groups)} ${r.wrong.join(' | ')}`);
+  check(r.groups['stat values'] >= 4 && r.groups['About figures'] >= 3 && r.groups['kind eyebrows'] >= 8 && r.wrong.length === 0, `${tag}: stat values, About figures and kind eyebrows use --highlight ${r.hl} ${JSON.stringify(r.groups)} ${r.wrong.join(' | ')}`);
+  check(r.plainMetrics >= 3 && r.plainWrong.length === 0, `${tag}: ${r.plainMetrics} bold figures outside About use the primary text colour, not teal ${r.plainWrong.join(' | ')}`);
   check(r.interactive.length === 0, `${tag}: nothing interactive uses the highlight colour ${r.interactive.join(' | ')}`);
   check(r.primaryBtnsBlue && r.secondaryBtns && r.linksBlue, `${tag}: filled buttons keep --btn-bg, outline buttons keep --btn-outline, contact links keep --link (${[...new Set(r.inlineLinks)].join(', ')})`);
   check(r.minRatio >= 4.5, `${tag}: highlight contrast >= 4.5:1 on page (min ${r.minRatio} at ${r.worst})`);
   check(r.hoverRatio >= 4.5, `${tag}: highlight contrast >= 4.5:1 under the card hover spotlight (${r.hoverRatio})`);
-  // Inside the featured write-up modal: kicker, metric emphasis and flow numbers on the panel background.
+  // Inside the featured write-up modal: teal kicker; bold figures and flow numbers in text colours.
   await page.locator('#featured .button').click(); await page.waitForTimeout(500);
-  const m = await page.evaluate(() => { const d = document.querySelector('dialog.modal[open]'); return d && { eyebrow: !!d.querySelector('.tile-eyebrow'), metrics: d.querySelectorAll('.metric').length }; });
+  const m = await page.evaluate(() => { const d = document.querySelector('dialog.modal[open]'); return d && { eyebrow: !!d.querySelector('.tile-eyebrow'), metrics: d.querySelectorAll('.metric').length, tealNumbers: [...d.querySelectorAll('.flow-number')].filter((n) => getComputedStyle(n).color === getComputedStyle(d.querySelector('.tile-eyebrow')).color).length }; });
   const rm = await page.evaluate(highlightProbe, 'dialog.modal[open]');
-  check(m && m.eyebrow && m.metrics > 0 && rm.wrong.length === 0 && rm.interactive.length === 0 && rm.minRatio >= 4.5, `${tag}: write-up modal kicker and ${m?.metrics} metric runs use --highlight, contrast min ${rm.minRatio} (${rm.worst}) ${rm.wrong.join(' | ')}`);
+  check(m && m.eyebrow && m.metrics > 0 && m.tealNumbers === 0 && rm.wrong.length === 0 && rm.plainWrong.length === 0 && rm.plainMetrics === m.metrics && rm.interactive.length === 0 && rm.minRatio >= 4.5, `${tag}: write-up modal kicker is teal, its ${m?.metrics} bold figures and flow numbers are not, contrast min ${rm.minRatio} (${rm.worst}) ${rm.wrong.join(' | ')} ${rm.plainWrong.join(' | ')}`);
   check(errors.length === 0, `${tag}: highlight checks ran with no errors ${errors.join('|')}`);
   await ctx.close();
 }

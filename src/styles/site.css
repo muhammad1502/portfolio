@@ -55,8 +55,8 @@
   --fill-quiet: #e8e8ed;
   --accent-note: #b64400;
   /* Highlight: non-interactive data and category accents only (stat values,
-     metric emphasis, card kickers). Never on anything clickable; blue stays
-     the interactive colour. */
+     card kickers and the About section's figures). Never on anything
+     clickable; blue stays the interactive colour. */
   --highlight: #007769;
 
   /* Buttons. Light: Apple blue with white text. Dark: inverted to a light pill
@@ -258,8 +258,10 @@ main:focus {
   padding-inline: var(--gutter);
 }
 
+/* Bold figures in body copy: primary text colour, so teal stays reserved
+   for stat tiles, kickers and the About figures. */
 .metric {
-  color: var(--highlight);
+  color: var(--text);
   font-weight: 600;
 }
 
@@ -960,10 +962,9 @@ main:focus {
   letter-spacing: -0.016em;
 }
 
+/* Block, with the arrow inline, so it follows the last word when an address wraps. */
 .contact-card-value {
-  display: flex;
-  align-items: center;
-  gap: 4px;
+  display: block;
   margin-top: 2px;
   color: var(--link);
   font-size: 17px;
@@ -972,7 +973,9 @@ main:focus {
 }
 
 .contact-card-value svg {
-  flex: none;
+  display: inline-block;
+  margin-inline-start: 4px;
+  vertical-align: -2px;
   transition: transform 0.3s var(--ease);
 }
 
@@ -1177,9 +1180,9 @@ main:focus {
   justify-content: center;
   width: var(--flow-dot);
   height: var(--flow-dot);
-  border: 1.5px solid var(--highlight);
   border-radius: 50%;
-  color: var(--highlight);
+  background: var(--bg);
+  color: var(--text);
   font-size: 14px;
   line-height: 1;
   font-weight: 600;
@@ -1209,6 +1212,13 @@ main:focus {
 .flow[data-columns='3'] .flow-step:nth-child(3n)::after,
 .flow[data-columns='4'] .flow-step:nth-child(4n)::after {
   content: none;
+}
+
+/* Tablets: three stats sit in one row instead of wrapping two plus one. */
+@media (min-width: 735px) and (max-width: 1068px) {
+  .stats[data-count='3'] {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 /* Phones: an odd last stat ("3 weeks") takes the full row so its value stays on one line. */
