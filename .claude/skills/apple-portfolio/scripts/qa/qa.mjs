@@ -30,6 +30,18 @@ async function tapSettled(page, locator) {
   const bb = await locator.boundingBox();
   await page.touchscreen.tap(bb.x + bb.width / 2, bb.y + bb.height / 2);
 }
+// Smooth scrolling takes longer the further it goes, so after a jump link wait
+// until the page has stopped moving instead of a fixed time.
+async function scrollSettled(page, max = 5000) {
+  await page.waitForTimeout(600);
+  let last = await page.evaluate(() => scrollY), still = 0;
+  for (let t = 600; t < max && still < 3; t += 100) {
+    await page.waitForTimeout(100);
+    const y = await page.evaluate(() => scrollY);
+    still = y === last ? still + 1 : 0; last = y;
+  }
+  await page.waitForTimeout(150);
+}
 async function scrollAll(page) {
   const h = await page.evaluate(() => document.body.scrollHeight);
   for (let y = 0; y <= h; y += 300) { await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), y); await page.waitForTimeout(60); }
@@ -104,7 +116,7 @@ for (const colorScheme of ['light', 'dark']) {
     check(r.smallTargets.length === 0, `${tag}: all targets >= 24x24 (WCAG 2.5.8) ${JSON.stringify(r.smallTargets)}`);
     check(!r.statMisaligned, `${tag}: stat numbers aligned per row`);
     check(r.theme === colorScheme, `${tag}: theme follows system (${r.theme})`);
-    check(JSON.stringify(r.stats) === JSON.stringify(['100+', '95%+', '20%', '100%', '37', '9', '37', '18/18']), `${tag}: counters land on data values ${r.stats.join(' ')}`);
+    check(JSON.stringify(r.stats) === JSON.stringify(['100+', '1,210', '95%+', '20%', '37', '9', '37', '18/18']), `${tag}: counters land on data values ${r.stats.join(' ')}`);
     check(r.navLinksVisible === width > 833 && r.menuBtnVisible === width <= 833, `${tag}: nav mode correct (links ${r.navLinksVisible}, menu ${r.menuBtnVisible})`);
     check(!r.navOverlap && r.navH === 44, `${tag}: nav 44px, no overlap (h=${r.navH})`);
     check(errors.length === 0, `${tag}: no console/network errors ${errors.join(' | ')}`);
@@ -117,7 +129,7 @@ for (const colorScheme of ['light', 'dark']) {
   const { ctx, page, errors } = await open();
   for (const id of ['about', 'experience', 'cases', 'projects', 'skills', 'certifications', 'contact']) {
     await page.click(`.globalnav-list a[href="#${id}"]`);
-    await page.waitForTimeout(1200);
+    await scrollSettled(page);
     const top = await page.evaluate((id) => {
       const el = document.getElementById(id);
       const atBottom = Math.ceil(window.scrollY + innerHeight) >= document.documentElement.scrollHeight - 1;
@@ -125,7 +137,7 @@ for (const colorScheme of ['light', 'dark']) {
     }, id);
     check((Math.abs(top.top - 44) <= 1 || top.atBottom) && top.hash === '#' + id, `nav "${id}" scrolls section under nav (top=${top.top}, hash=${top.hash})`);
   }
-  await page.click('.globalnav-brand'); await page.waitForTimeout(1200);
+  await page.click('.globalnav-brand'); await scrollSettled(page);
   const brand = await page.evaluate(() => ({ y: scrollY, hash: location.hash, href: location.href, focus: document.activeElement?.id }));
   check(brand.y === 0 && brand.hash === '' && brand.href === 'http://localhost:4174/' && brand.focus === 'main', 'name link: back to top, clean address, focus on main ' + JSON.stringify(brand));
   {
@@ -136,14 +148,14 @@ for (const colorScheme of ['light', 'dark']) {
   }
   // footer section links
   for (const id of ['about', 'contact']) {
-    await page.click(`.footer a[href="#${id}"]`); await page.waitForTimeout(1200);
+    await page.click(`.footer a[href="#${id}"]`); await scrollSettled(page);
     const t = await page.evaluate((id) => Math.round(document.getElementById(id).getBoundingClientRect().top), id);
     const atBottom = await page.evaluate(() => Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight - 1);
     check(Math.abs(t - 44) <= 1 || atBottom, `footer "${id}" link works (top=${t})`);
   }
   // hero Contact button
   await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
-  await page.click('.hero a[href="#contact"]'); await page.waitForTimeout(1200);
+  await page.click('.hero a[href="#contact"]'); await scrollSettled(page);
   check(await page.evaluate(() => location.hash === '#contact'), 'hero Contact button goes to #contact');
   check(errors.length === 0, 'nav: no errors ' + errors.join('|'));
   await ctx.close();
@@ -154,7 +166,7 @@ for (const colorScheme of ['light', 'dark']) {
   const { ctx, page, errors } = await open();
   check(await page.evaluate(() => !document.querySelector('.globalnav-progress')), 'no separate progress bar under the nav (only the section underline)');
   for (const id of ['experience', 'skills', 'certifications']) {
-    await page.click(`.globalnav-list a[href="#${id}"]`); await page.waitForTimeout(1300);
+    await page.click(`.globalnav-list a[href="#${id}"]`); await scrollSettled(page);
     const r = await page.evaluate((id) => {
       const link = document.querySelector(`.globalnav-list a[href="#${id}"]`);
       const ind = document.querySelector('.globalnav-indicator');
@@ -332,7 +344,7 @@ for (const colorScheme of ['light', 'dark']) {
   await page.keyboard.press('Control+k'); await page.waitForTimeout(250); await page.keyboard.type('email'); await page.keyboard.press('Enter'); await page.waitForTimeout(400);
   const clip = await page.evaluate(async () => ({ clip: await navigator.clipboard.readText(), toast: document.querySelector('.toast.is-shown')?.textContent, live: document.querySelector('.toast-region').getAttribute('aria-live') }));
   check(clip.clip === 'muhammaddabddullah@outlook.com' && clip.toast === 'Email address copied' && clip.live === 'polite', 'copy email puts it on the clipboard and shows an announced toast ' + JSON.stringify(clip));
-  await page.keyboard.press('Control+k'); await page.waitForTimeout(250); await page.keyboard.type('skills'); await page.keyboard.press('Enter'); await page.waitForTimeout(1300);
+  await page.keyboard.press('Control+k'); await page.waitForTimeout(250); await page.keyboard.type('skills'); await page.keyboard.press('Enter'); await scrollSettled(page);
   const nav = await page.evaluate(() => ({ hash: location.hash, top: Math.round(document.getElementById('skills').getBoundingClientRect().top) }));
   check(nav.hash === '#skills' && Math.abs(nav.top - 44) <= 1, 'palette "Skills" jumps to the section ' + JSON.stringify(nav));
   await page.keyboard.press('Control+k'); await page.waitForTimeout(250); await page.keyboard.type('zzzz'); await page.waitForTimeout(100);
@@ -419,7 +431,7 @@ for (const colorScheme of ['light', 'dark']) {
   const vis = await page.evaluate(() => { const t = document.querySelector('.section-chips-track'); const a = t.querySelector('.is-current').getBoundingClientRect(); return a.left >= 0 && a.right <= innerWidth; });
   check(c0.shown === 'block' && c1.top === 44 && JSON.stringify(c1.current) === '["#certifications"]' && vis, 'phone chips stick under the nav and track the current section ' + JSON.stringify([c0, c1, vis]));
   const skills = await page.locator('.section-chip[href="#skills"]').boundingBox();
-  await page.touchscreen.tap(skills.x + skills.width / 2, skills.y + skills.height / 2); await page.waitForTimeout(1300);
+  await page.touchscreen.tap(skills.x + skills.width / 2, skills.y + skills.height / 2); await scrollSettled(page);
   const land = await page.evaluate(() => Math.round(document.getElementById('skills').getBoundingClientRect().top));
   check(Math.abs(land - 88) <= 1, 'tapping a chip lands the section just below both bars (' + land + ')');
   check(errors.length === 0, 'chips: no errors ' + errors.join('|'));
@@ -454,11 +466,11 @@ for (const colorScheme of ['light', 'dark']) {
   const { ctx, page, errors } = await open();
   const btns = page.locator('#cases .button');
   const n = await btns.count();
-  check(n === 4, 'four case study buttons ' + n);
+  check(n === 6, 'six case study buttons ' + n);
   // Client and people names that must never be published, stored only as
   // truncated SHA-256 fingerprints so this public file doesn't reveal them.
   // Add one: node -e "console.log(require('crypto').createHash('sha256').update('name in lowercase').digest('hex').slice(0,16))"
-  const CLIENT_FINGERPRINTS = new Set(['9c758eed31287539', '0919f46ddbf14188', '4aa59b5a3761c438', '1fda7c7785109d40', 'f0684fbb8d8b3ba4', '54235e6a8c59a289', '72be71d5b8458748', '88680483c57ba911', 'a26f54b76e7c7316', '638ed0d663c09e70', '1c4226d9e630e3c9', 'f91e7b4f7f7308a7', '5afa4da2d9445416', '5cbb80cf8115f2b0', '88a2c44bae1248ec', '3bf39bf3fe465c06', '6177321eac992341', 'd4969549921b153c', 'ba83f79d43537a52']);
+  const CLIENT_FINGERPRINTS = new Set(['0007a2812d74bb9a', '020803e743bf2eb4', '0366133051436aa9', '03fa5f4c2a3e699c', '058458ef7745f013', '059d49674f2e2802', '08c5ef873ca16c6c', '0919f46ddbf14188', '0d621740828ed64d', '10e0c42f859510bc', '123ae28ae5e27208', '12884795d9986131', '15ab606df16afe83', '19593374e8562344', '1ab4838653f86499', '1bb36097d74b302b', '1c4226d9e630e3c9', '1fda7c7785109d40', '22f7283ed560d512', '23dfd84297977a37', '2401a803f70c2865', '2807b668735f291f', '2a8b87ec63e8d1a5', '2aba5e12849e070d', '2c3792b49cf7b4f4', '312281f3d0ccc78e', '3218efd4ad01179b', '321a261b46d7c70a', '334a423d91e7e2c6', '36832c71ac5ca6c8', '3863e6e577d68b3e', '3a7e322677f2de65', '3ba86a659b0ac217', '3bf39bf3fe465c06', '3f1b39a2f993e40c', '3fb832a644f7547a', '4663e43ba749eecd', '49184e60115f91df', '4aa59b5a3761c438', '4d889be38f13ead7', '4d9caf0249151896', '5416cebfd961d9e8', '54235e6a8c59a289', '56ae443127a552fa', '58783b218b78dfcf', '5afa4da2d9445416', '5cbb80cf8115f2b0', '6177321eac992341', '638ed0d663c09e70', '674fb0c64a7ad9dd', '67a816d391c1b6c8', '6b8815a393a03188', '6f45c06c3b4df2b1', '72be71d5b8458748', '7625de1bfa7adbff', '76f033c39fd4a453', '7783b4d7e4372c28', '77b8373259bc2f3d', '7bbcc8947278171a', '7f0ac8e484538003', '8043ad4da4891854', '80bf6fc4679a2201', '81534ac816cf8f1b', '81f52337ebb4cb16', '83494f7df1f4ffbb', '834ed71fa93f140c', '839500de870b3641', '8549cdc621bbca74', '877d41bc540c57e0', '87ba3505a03af9e8', '88680483c57ba911', '88a2c44bae1248ec', '88fbbd1980352aaa', '8d3989eec065acf8', '8e97354cf6a0fe74', '94c0353779c38670', '95f3e4b198639d6e', '9b539313a13526e4', '9b7d36f9603f7e8c', '9c758eed31287539', '9c9e592f19dbce91', '9e38d730d4b40240', '9fc4c9f0bfe1a320', 'a26f54b76e7c7316', 'a395f42a3b70e963', 'a6607f3d5561db4c', 'a66b9a1037f36ab4', 'a8c8e67572860bc9', 'aaafc2f23d0a6199', 'aff83039e2e64112', 'b361bac85798f165', 'b6b23eb935d1eefb', 'b7aed48f5b32828b', 'ba457bdc422ee4d6', 'ba83f79d43537a52', 'ba86c3e52a81fe02', 'bd1176b8d83f1694', 'c4dc8ffa25ab2db0', 'c80bfc751a4452d3', 'c8cfbf4b28fbcdde', 'c9f0c8f5075ef685', 'd294fcce0cc88587', 'd4969549921b153c', 'd4ddd4ca2d3153d2', 'd5e5bc451b519150', 'd97263673f897d69', 'dc35386314434611', 'ded7f49f5f72de93', 'dfeafebf3520f260', 'e47990900518722b', 'e6737495bfc64d4e', 'ee3aac7deefe880d', 'eed011e934dbb976', 'ef41d19de33b6f2b', 'f0684fbb8d8b3ba4', 'f1eab8435e6c54d3', 'f354ee99e2bc863c', 'f4bc4997c0f3eee7', 'f855072624a309d3', 'f91e7b4f7f7308a7', 'fcb2f37b3a95a324']);
   const crypto = await import('node:crypto');
   const fingerprintHits = (text) => {
     const words = text.toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
@@ -478,12 +490,18 @@ for (const colorScheme of ['light', 'dark']) {
   sources.push(await (await fetch(BASE + 'llms.txt')).text());
   const leaks = fingerprintHits(sources.join(' '));
   check(leaks.length === 0, 'no client identifiers on the page, in scripts or llms.txt ' + leaks.join(','));
+  // The two newest case studies lead the section: exact titles and section counts.
+  const EXPECTED_CASES = [
+    ['Closing routine alerts only with proof', 5],
+    ['An admin login nobody expected', 4],
+  ];
   for (let i = 0; i < n; i++) {
     const b = btns.nth(i);
     const card = await b.evaluate((el) => el.closest('article').querySelector('.card-title').textContent);
     await b.scrollIntoViewIfNeeded(); await page.waitForTimeout(250); await b.click(); await page.waitForTimeout(600);
     const m = await page.evaluate(() => { const d = document.querySelector('dialog.modal'); return { open: d.open, title: d.querySelector('.modal-headline')?.textContent, sections: d.querySelectorAll('.modal-section-title').length, emdash: (d.innerText.match(/\u2014/g) || []).length }; });
     check(m.open && m.title === card && m.sections >= 3 && m.emdash === 0, `case study ${i + 1} opens with its sections ` + JSON.stringify(m));
+    if (EXPECTED_CASES[i]) check(m.title === EXPECTED_CASES[i][0] && m.sections === EXPECTED_CASES[i][1] && m.emdash === 0, `case study ${i + 1} is "${EXPECTED_CASES[i][0]}" with ${EXPECTED_CASES[i][1]} sections, no em dashes ` + JSON.stringify(m));
     await page.keyboard.press('Escape'); await page.waitForTimeout(400);
     check(await page.evaluate(() => document.activeElement?.textContent.startsWith('Read write-up')), `focus returns to case study ${i + 1} button`);
   }
@@ -566,7 +584,7 @@ for (const colorScheme of ['light', 'dark']) {
   await toggle.click(); await page.waitForTimeout(500);
   const st = await page.evaluate(() => ({ exp: document.querySelector('.globalnav-menu-toggle').getAttribute('aria-expanded'), vis: getComputedStyle(document.querySelector('.globalnav-flyout')).visibility, lock: document.documentElement.style.overflow, links: [...document.querySelectorAll('.globalnav-flyout-link')].filter((a) => { const b = a.getBoundingClientRect(); return document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2)?.closest('a') === a; }).length }));
   check(st.exp === 'true' && st.vis === 'visible' && st.lock === 'hidden' && st.links === 7, `menu opens: ${JSON.stringify(st)}`);
-  await page.click('.globalnav-flyout-link[href="#skills"]'); await page.waitForTimeout(1200);
+  await page.click('.globalnav-flyout-link[href="#skills"]'); await scrollSettled(page);
   const after = await page.evaluate(() => ({ exp: document.querySelector('.globalnav-menu-toggle').getAttribute('aria-expanded'), top: Math.round(document.getElementById('skills').getBoundingClientRect().top), lock: document.documentElement.style.overflow }));
   check(after.exp === 'false' && Math.abs(after.top - 88) <= 1 && after.lock === '', `menu link navigates + closes, section lands below nav + chips ${JSON.stringify(after)}`);
   await toggle.click(); await page.waitForTimeout(300); await page.keyboard.press('Escape'); await page.waitForTimeout(300);
@@ -653,7 +671,7 @@ for (const width of [1440, 390]) {
 {
   const { ctx, page } = await open({ reducedMotion: 'reduce' });
   const stats = await page.evaluate(() => [...document.querySelectorAll('.stat-value > span[aria-hidden="true"]:not(.stat-value-ghost)')].map((s) => s.textContent).join(' '));
-  check(stats === '100+ 95%+ 20% 100% 37 9 37 18/18', 'reduced motion: counters show final values immediately');
+  check(stats === '100+ 1,210 95%+ 20% 37 9 37 18/18', 'reduced motion: counters show final values immediately');
   await ctx.close();
 }
 
