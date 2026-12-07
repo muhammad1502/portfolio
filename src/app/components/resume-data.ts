@@ -114,7 +114,7 @@ export const profile = {
   siteHref: 'https://www.linkedin.com/in/mabddullah',
   about: [
     "I'm a security operations analyst at Ninpo Inc., working remotely in the SOC for North American enterprise clients. For the past **two years** I've triaged alerts, hunted threats and helped contain incidents, including an **active, threat actor-led ransomware attack**, where I helped isolate compromised domain controllers and ESXi hosts before large-scale encryption.",
-    "Each week I investigate **100+ alerts** in Elastic SIEM and Microsoft 365 Defender across **150+** monitored client environments. I also built a Python pipeline that checks routine alerts against the evidence in Elastic and closes them with a written reason, so analysts spend their time on the ones that matter. Alongside the SOC work I keep Canadian client environments running: Microsoft 365 tenant administration, firewall and VPN configuration, and endpoint provisioning.",
+    "I built a Python pipeline that checks routine alerts against the evidence in Elastic and closes them with a written reason, so analysts spend their time on the ones that matter. Each week I also investigate **100+ alerts** in Elastic SIEM and Microsoft 365 Defender across **150+** monitored client environments. Alongside the SOC work I keep Canadian client environments running: Microsoft 365 tenant administration, firewall and VPN configuration, and endpoint provisioning.",
     'I also design and build websites. I use AI coding tools for the build and put my own time into layout, accessibility and user experience. This site is one example.',
   ],
 };
