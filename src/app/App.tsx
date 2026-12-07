@@ -61,8 +61,16 @@ export default function App() {
               <span className="whoami-prompt" aria-hidden="true">
                 $ whoami
               </span>
-              <span className="whoami-out">muhammad abdullah · soc analyst · islamabad, pk</span>
-              <span className="whoami-caret" aria-hidden="true" />
+              {/* Each phrase stays on one line, so a narrow screen breaks only at a separator,
+                  and the caret travels with the last phrase instead of wrapping alone. */}
+              <span className="whoami-out">
+                <span className="whoami-tail">muhammad abdullah ·</span>{' '}
+                <span className="whoami-tail">soc analyst ·</span>{' '}
+                <span className="whoami-tail">
+                  islamabad, pk
+                  <span className="whoami-caret" aria-hidden="true" />
+                </span>
+              </span>
             </p>
             <div className="about-copy" data-words="">
               {profile.about.map((para) => (
