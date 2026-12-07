@@ -30,6 +30,18 @@ async function tapSettled(page, locator) {
   const bb = await locator.boundingBox();
   await page.touchscreen.tap(bb.x + bb.width / 2, bb.y + bb.height / 2);
 }
+// Smooth scrolling takes longer the further it goes, so after a jump link wait
+// until the page has stopped moving instead of a fixed time.
+async function scrollSettled(page, max = 5000) {
+  await page.waitForTimeout(600);
+  let last = await page.evaluate(() => scrollY), still = 0;
+  for (let t = 600; t < max && still < 3; t += 100) {
+    await page.waitForTimeout(100);
+    const y = await page.evaluate(() => scrollY);
+    still = y === last ? still + 1 : 0; last = y;
+  }
+  await page.waitForTimeout(150);
+}
 async function scrollAll(page) {
   const h = await page.evaluate(() => document.body.scrollHeight);
   for (let y = 0; y <= h; y += 300) { await page.evaluate((y) => window.scrollTo({ top: y, behavior: 'instant' }), y); await page.waitForTimeout(60); }
@@ -104,7 +116,7 @@ for (const colorScheme of ['light', 'dark']) {
     check(r.smallTargets.length === 0, `${tag}: all targets >= 24x24 (WCAG 2.5.8) ${JSON.stringify(r.smallTargets)}`);
     check(!r.statMisaligned, `${tag}: stat numbers aligned per row`);
     check(r.theme === colorScheme, `${tag}: theme follows system (${r.theme})`);
-    check(JSON.stringify(r.stats) === JSON.stringify(['100+', '95%+', '20%', '100%', '37', '9', '37', '18/18']), `${tag}: counters land on data values ${r.stats.join(' ')}`);
+    check(JSON.stringify(r.stats) === JSON.stringify(['100+', '1,210', '95%+', '20%', '37', '9', '37', '18/18']), `${tag}: counters land on data values ${r.stats.join(' ')}`);
     check(r.navLinksVisible === width > 833 && r.menuBtnVisible === width <= 833, `${tag}: nav mode correct (links ${r.navLinksVisible}, menu ${r.menuBtnVisible})`);
     check(!r.navOverlap && r.navH === 44, `${tag}: nav 44px, no overlap (h=${r.navH})`);
     check(errors.length === 0, `${tag}: no console/network errors ${errors.join(' | ')}`);
@@ -117,7 +129,7 @@ for (const colorScheme of ['light', 'dark']) {
   const { ctx, page, errors } = await open();
   for (const id of ['about', 'experience', 'cases', 'projects', 'skills', 'certifications', 'contact']) {
     await page.click(`.globalnav-list a[href="#${id}"]`);
-    await page.waitForTimeout(1200);
+    await scrollSettled(page);
     const top = await page.evaluate((id) => {
       const el = document.getElementById(id);
       const atBottom = Math.ceil(window.scrollY + innerHeight) >= document.documentElement.scrollHeight - 1;
@@ -125,7 +137,7 @@ for (const colorScheme of ['light', 'dark']) {
     }, id);
     check((Math.abs(top.top - 44) <= 1 || top.atBottom) && top.hash === '#' + id, `nav "${id}" scrolls section under nav (top=${top.top}, hash=${top.hash})`);
   }
-  await page.click('.globalnav-brand'); await page.waitForTimeout(1200);
+  await page.click('.globalnav-brand'); await scrollSettled(page);
   const brand = await page.evaluate(() => ({ y: scrollY, hash: location.hash, href: location.href, focus: document.activeElement?.id }));
   check(brand.y === 0 && brand.hash === '' && brand.href === 'http://localhost:4174/' && brand.focus === 'main', 'name link: back to top, clean address, focus on main ' + JSON.stringify(brand));
   {
@@ -136,14 +148,14 @@ for (const colorScheme of ['light', 'dark']) {
   }
   // footer section links
   for (const id of ['about', 'contact']) {
-    await page.click(`.footer a[href="#${id}"]`); await page.waitForTimeout(1200);
+    await page.click(`.footer a[href="#${id}"]`); await scrollSettled(page);
     const t = await page.evaluate((id) => Math.round(document.getElementById(id).getBoundingClientRect().top), id);
     const atBottom = await page.evaluate(() => Math.ceil(scrollY + innerHeight) >= document.documentElement.scrollHeight - 1);
     check(Math.abs(t - 44) <= 1 || atBottom, `footer "${id}" link works (top=${t})`);
   }
   // hero Contact button
   await page.evaluate(() => scrollTo({ top: 0, behavior: 'instant' }));
-  await page.click('.hero a[href="#contact"]'); await page.waitForTimeout(1200);
+  await page.click('.hero a[href="#contact"]'); await scrollSettled(page);
   check(await page.evaluate(() => location.hash === '#contact'), 'hero Contact button goes to #contact');
   check(errors.length === 0, 'nav: no errors ' + errors.join('|'));
   await ctx.close();
@@ -154,7 +166,7 @@ for (const colorScheme of ['light', 'dark']) {
   const { ctx, page, errors } = await open();
   check(await page.evaluate(() => !document.querySelector('.globalnav-progress')), 'no separate progress bar under the nav (only the section underline)');
   for (const id of ['experience', 'skills', 'certifications']) {
-    await page.click(`.globalnav-list a[href="#${id}"]`); await page.waitForTimeout(1300);
+    await page.click(`.globalnav-list a[href="#${id}"]`); await scrollSettled(page);
     const r = await page.evaluate((id) => {
       const link = document.querySelector(`.globalnav-list a[href="#${id}"]`);
       const ind = document.querySelector('.globalnav-indicator');
@@ -332,7 +344,7 @@ for (const colorScheme of ['light', 'dark']) {
   await page.keyboard.press('Control+k'); await page.waitForTimeout(250); await page.keyboard.type('email'); await page.keyboard.press('Enter'); await page.waitForTimeout(400);
   const clip = await page.evaluate(async () => ({ clip: await navigator.clipboard.readText(), toast: document.querySelector('.toast.is-shown')?.textContent, live: document.querySelector('.toast-region').getAttribute('aria-live') }));
   check(clip.clip === 'muhammaddabddullah@outlook.com' && clip.toast === 'Email address copied' && clip.live === 'polite', 'copy email puts it on the clipboard and shows an announced toast ' + JSON.stringify(clip));
-  await page.keyboard.press('Control+k'); await page.waitForTimeout(250); await page.keyboard.type('skills'); await page.keyboard.press('Enter'); await page.waitForTimeout(1300);
+  await page.keyboard.press('Control+k'); await page.waitForTimeout(250); await page.keyboard.type('skills'); await page.keyboard.press('Enter'); await scrollSettled(page);
   const nav = await page.evaluate(() => ({ hash: location.hash, top: Math.round(document.getElementById('skills').getBoundingClientRect().top) }));
   check(nav.hash === '#skills' && Math.abs(nav.top - 44) <= 1, 'palette "Skills" jumps to the section ' + JSON.stringify(nav));
   await page.keyboard.press('Control+k'); await page.waitForTimeout(250); await page.keyboard.type('zzzz'); await page.waitForTimeout(100);
@@ -419,7 +431,7 @@ for (const colorScheme of ['light', 'dark']) {
   const vis = await page.evaluate(() => { const t = document.querySelector('.section-chips-track'); const a = t.querySelector('.is-current').getBoundingClientRect(); return a.left >= 0 && a.right <= innerWidth; });
   check(c0.shown === 'block' && c1.top === 44 && JSON.stringify(c1.current) === '["#certifications"]' && vis, 'phone chips stick under the nav and track the current section ' + JSON.stringify([c0, c1, vis]));
   const skills = await page.locator('.section-chip[href="#skills"]').boundingBox();
-  await page.touchscreen.tap(skills.x + skills.width / 2, skills.y + skills.height / 2); await page.waitForTimeout(1300);
+  await page.touchscreen.tap(skills.x + skills.width / 2, skills.y + skills.height / 2); await scrollSettled(page);
   const land = await page.evaluate(() => Math.round(document.getElementById('skills').getBoundingClientRect().top));
   check(Math.abs(land - 88) <= 1, 'tapping a chip lands the section just below both bars (' + land + ')');
   check(errors.length === 0, 'chips: no errors ' + errors.join('|'));
@@ -478,12 +490,18 @@ for (const colorScheme of ['light', 'dark']) {
   sources.push(await (await fetch(BASE + 'llms.txt')).text());
   const leaks = fingerprintHits(sources.join(' '));
   check(leaks.length === 0, 'no client identifiers on the page, in scripts or llms.txt ' + leaks.join(','));
+  // The two newest case studies lead the section: exact titles and section counts.
+  const EXPECTED_CASES = [
+    ['Closing routine alerts only with proof', 5],
+    ['An admin login nobody expected', 4],
+  ];
   for (let i = 0; i < n; i++) {
     const b = btns.nth(i);
     const card = await b.evaluate((el) => el.closest('article').querySelector('.card-title').textContent);
     await b.scrollIntoViewIfNeeded(); await page.waitForTimeout(250); await b.click(); await page.waitForTimeout(600);
     const m = await page.evaluate(() => { const d = document.querySelector('dialog.modal'); return { open: d.open, title: d.querySelector('.modal-headline')?.textContent, sections: d.querySelectorAll('.modal-section-title').length, emdash: (d.innerText.match(/\u2014/g) || []).length }; });
     check(m.open && m.title === card && m.sections >= 3 && m.emdash === 0, `case study ${i + 1} opens with its sections ` + JSON.stringify(m));
+    if (EXPECTED_CASES[i]) check(m.title === EXPECTED_CASES[i][0] && m.sections === EXPECTED_CASES[i][1] && m.emdash === 0, `case study ${i + 1} is "${EXPECTED_CASES[i][0]}" with ${EXPECTED_CASES[i][1]} sections, no em dashes ` + JSON.stringify(m));
     await page.keyboard.press('Escape'); await page.waitForTimeout(400);
     check(await page.evaluate(() => document.activeElement?.textContent.startsWith('Read write-up')), `focus returns to case study ${i + 1} button`);
   }
@@ -566,7 +584,7 @@ for (const colorScheme of ['light', 'dark']) {
   await toggle.click(); await page.waitForTimeout(500);
   const st = await page.evaluate(() => ({ exp: document.querySelector('.globalnav-menu-toggle').getAttribute('aria-expanded'), vis: getComputedStyle(document.querySelector('.globalnav-flyout')).visibility, lock: document.documentElement.style.overflow, links: [...document.querySelectorAll('.globalnav-flyout-link')].filter((a) => { const b = a.getBoundingClientRect(); return document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2)?.closest('a') === a; }).length }));
   check(st.exp === 'true' && st.vis === 'visible' && st.lock === 'hidden' && st.links === 7, `menu opens: ${JSON.stringify(st)}`);
-  await page.click('.globalnav-flyout-link[href="#skills"]'); await page.waitForTimeout(1200);
+  await page.click('.globalnav-flyout-link[href="#skills"]'); await scrollSettled(page);
   const after = await page.evaluate(() => ({ exp: document.querySelector('.globalnav-menu-toggle').getAttribute('aria-expanded'), top: Math.round(document.getElementById('skills').getBoundingClientRect().top), lock: document.documentElement.style.overflow }));
   check(after.exp === 'false' && Math.abs(after.top - 88) <= 1 && after.lock === '', `menu link navigates + closes, section lands below nav + chips ${JSON.stringify(after)}`);
   await toggle.click(); await page.waitForTimeout(300); await page.keyboard.press('Escape'); await page.waitForTimeout(300);
@@ -653,7 +671,7 @@ for (const width of [1440, 390]) {
 {
   const { ctx, page } = await open({ reducedMotion: 'reduce' });
   const stats = await page.evaluate(() => [...document.querySelectorAll('.stat-value > span[aria-hidden="true"]:not(.stat-value-ghost)')].map((s) => s.textContent).join(' '));
-  check(stats === '100+ 95%+ 20% 100% 37 9 37 18/18', 'reduced motion: counters show final values immediately');
+  check(stats === '100+ 1,210 95%+ 20% 37 9 37 18/18', 'reduced motion: counters show final values immediately');
   await ctx.close();
 }
 

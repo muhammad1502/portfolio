@@ -35,6 +35,18 @@ async function scrollAll(page) {
   }
   await page.waitForTimeout(1600);
 }
+// Smooth scrolling takes longer the further it goes, so after a jump link wait
+// until the page has stopped moving instead of a fixed time.
+async function scrollSettled(page, max = 5000) {
+  await page.waitForTimeout(600);
+  let last = await page.evaluate(() => scrollY), still = 0;
+  for (let t = 600; t < max && still < 3; t += 100) {
+    await page.waitForTimeout(100);
+    const y = await page.evaluate(() => scrollY);
+    still = y === last ? still + 1 : 0; last = y;
+  }
+  await page.waitForTimeout(150);
+}
 // Tap like a finger: scroll into view, let scroll-linked motion settle, tap the centre.
 async function tapSettled(page, locator) {
   await locator.scrollIntoViewIfNeeded();
@@ -117,7 +129,7 @@ for (const colorScheme of ['light', 'dark']) {
   const { ctx, page } = await open();
   for (const id of await sectionIds(page)) {
     await page.click(`.globalnav-list a[href="#${id}"]`);
-    await page.waitForTimeout(1200);
+    await scrollSettled(page);
     const r = await page.evaluate((id) => {
       const top = Math.round(document.getElementById(id).getBoundingClientRect().top);
       const atBottom = Math.ceil(window.scrollY + innerHeight) >= document.documentElement.scrollHeight - 1;
@@ -126,7 +138,7 @@ for (const colorScheme of ['light', 'dark']) {
     check((r.top >= 40 && r.top <= 48) || r.atBottom, `#${id} lands below the nav (top ${r.top})`);
     if (!r.atBottom) check(r.current === `#${id}`, `#${id} becomes the current nav link (${r.current})`);
   }
-  await page.click('.globalnav-brand'); await page.waitForTimeout(1200);
+  await page.click('.globalnav-brand'); await scrollSettled(page);
   const b = await page.evaluate(() => ({ y: scrollY, hash: location.hash, focus: document.activeElement.id }));
   check(b.y === 0 && b.hash === '' && b.focus === 'main', 'brand link: back to top, clean address, focus on main ' + JSON.stringify(b));
   await ctx.close();
@@ -203,7 +215,7 @@ for (const colorScheme of ['light', 'dark']) {
   check(s.open && s.focus.includes('palette-input') && s.opts > 2, 'Ctrl+K opens the palette with the search focused ' + JSON.stringify(s));
   const ids = await sectionIds(page);
   await page.keyboard.type(ids.at(-1)); await page.waitForTimeout(150);
-  await page.keyboard.press('Enter'); await page.waitForTimeout(1200);
+  await page.keyboard.press('Enter'); await scrollSettled(page);
   check((await page.evaluate(() => location.hash)) === `#${ids.at(-1)}`, 'typing a section name and Enter jumps there');
   await ctx.close();
 }

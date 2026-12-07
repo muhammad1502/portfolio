@@ -64,7 +64,7 @@ const heading: CSSProperties = {
   textTransform: 'uppercase',
   color: INK,
 };
-const body: CSSProperties = { fontSize: 9.5, lineHeight: 1.42, color: INK };
+const body: CSSProperties = { fontSize: 9.5, lineHeight: 1.39, color: INK };
 const link: CSSProperties = { color: LINK, textDecoration: 'none' };
 
 function Entry({ e }: { e: ResumeEntry }) {

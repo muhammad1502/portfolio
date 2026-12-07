@@ -133,7 +133,7 @@ export const experience: ResumeEntry[] = [
       },
       {
         label: 'Detection engineering',
-        text: 'Worked with engineering to tune SIEM detection rules, cutting false positives by **20%** through baseline behavior analysis and log correlation.',
+        text: 'Tuned SIEM detection rules with engineering, cutting false positives by **20%** using baseline behavior analysis and log correlation.',
       },
       {
         label: 'Endpoint hardening',
@@ -153,7 +153,6 @@ export const experience: ResumeEntry[] = [
       { value: '1,210', label: 'alerts auto-closed with verified evidence in three weeks' },
       { value: '95%+', label: 'phishing classification accuracy' },
       { value: '20%', label: 'fewer false positives after rule tuning' },
-      { value: '100%', label: 'EDR telemetry coverage' },
     ],
   },
   {
@@ -167,7 +166,7 @@ export const experience: ResumeEntry[] = [
     sections: [
       {
         label: 'Product strategy',
-        text: 'Defined the core case workflow: the customer report, evidence, deadlines, resolution, third-party recovery and the final financial outcome.',
+        text: 'Defined the case workflow: the customer report, evidence, deadlines, resolution, third-party recovery and the financial outcome.',
       },
       {
         label: 'Acquisition and activation',
@@ -187,7 +186,7 @@ export const experience: ResumeEntry[] = [
     subtitle: 'FitSmart AI · Project Contribution',
     meta: 'Remote',
     description:
-      'Ran an evidence-based UX and growth review of an AI fitness and nutrition app, then turned the risks I found into a remediation plan the team could implement.',
+      'Ran an evidence-based UX and growth review of an AI fitness and nutrition app and turned its risks into a remediation plan the team could implement.',
     sections: [
       {
         label: 'Growth and monetization',
@@ -516,7 +515,7 @@ export const skills: SkillGroup[] = [
   {
     id: 'data',
     label: 'Data and programming',
-    value: 'Python (Pandas, NumPy, OOP), Elastic ES|QL and KQL, REST APIs (GitLab, Slack, VirusTotal), Bash scripting, SQL, Regex, Jupyter, Matplotlib',
+    value: 'Python (Pandas, NumPy, OOP), Elastic ES|QL and KQL, REST APIs (GitLab, Slack, VirusTotal), Bash, SQL, Regex, Jupyter, Matplotlib',
   },
   {
     id: 'web',
