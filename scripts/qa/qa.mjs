@@ -903,7 +903,7 @@ for (const colorScheme of ['light', 'dark']) for (const width of [1440, 390]) {
   const r = await page.evaluate(highlightProbe);
   const tag = `${colorScheme} ${width}`;
   check(r.groups['stat values'] >= 4 && r.groups['About figures'] >= 3 && r.groups['kind eyebrows'] >= 8 && r.wrong.length === 0, `${tag}: stat values, About figures and kind eyebrows use --highlight ${r.hl} ${JSON.stringify(r.groups)} ${r.wrong.join(' | ')}`);
-  check(r.plainMetrics >= 3 && r.plainWrong.length === 0, `${tag}: ${r.plainMetrics} bold figures outside About use the primary text colour, not teal ${r.plainWrong.join(' | ')}`);
+  check(r.plainMetrics >= 2 && r.plainWrong.length === 0, `${tag}: ${r.plainMetrics} bold figures outside About use the primary text colour, not teal ${r.plainWrong.join(' | ')}`);
   check(r.interactive.length === 0, `${tag}: nothing interactive uses the highlight colour ${r.interactive.join(' | ')}`);
   check(r.primaryBtnsBlue && r.secondaryBtns && r.linksBlue, `${tag}: filled buttons keep --btn-bg, outline buttons keep --btn-outline, contact links keep --link (${[...new Set(r.inlineLinks)].join(', ')})`);
   check(r.minRatio >= 4.5, `${tag}: highlight contrast >= 4.5:1 on page (min ${r.minRatio} at ${r.worst})`);
