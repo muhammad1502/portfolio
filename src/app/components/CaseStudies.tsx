@@ -13,7 +13,7 @@ export function CaseStudies({ onOpen }: { onOpen: (entry: ResumeEntry) => void }
         <p className="section-intro" data-settle="">
           Real investigations from my SOC work, anonymized.
         </p>
-        <div className="card-grid">
+        <div className="card-grid card-grid-lead">
           {caseStudies.map((c) => (
             <article className="card project-card" key={c.id} data-settle="" aria-labelledby={`${c.id}-title`}>
               <p className="tile-eyebrow">{c.kind}</p>

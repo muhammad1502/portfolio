@@ -807,6 +807,21 @@ main:focus {
   grid-column: 1 / -1;
 }
 
+/* Lead grid (Case studies, Projects): with an odd count the first card leads at full
+   width and the rest pair up below, instead of one card trailing at the end. */
+.card-grid-lead > :last-child:nth-child(odd) {
+  grid-column: auto;
+}
+
+.card-grid-lead > :first-child:nth-last-child(odd) {
+  grid-column: 1 / -1;
+}
+
+/* Keep a wide lead card's points list to the same reading width as its text. */
+.card-grid-lead > :first-child:nth-last-child(odd) .skill-list {
+  max-width: 760px;
+}
+
 .card-title {
   font-family: var(--font-display);
   font-size: 28px;
@@ -880,7 +895,84 @@ main:focus {
 
 /* projects: buttons sit on the card's bottom edge so a row of cards lines up */
 
-/* Featured: the guardrails sit under the numbers, set apart by a hairline. */
+/*
+ * Featured, large screens: the story on the left, the three numbers stacked
+ * large on the right between hairlines, so the block reads as the lead piece.
+ * Medium and phone widths keep the standard single-column card.
+ */
+@media (min-width: 1069px) {
+  .featured-card {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 280px;
+    grid-template-areas:
+      'kicker stats'
+      'title stats'
+      'line stats'
+      'guard stats'
+      'cta stats';
+    grid-template-rows: auto auto auto auto 1fr;
+    column-gap: 64px;
+  }
+
+  .featured-card > .tile-eyebrow {
+    grid-area: kicker;
+  }
+
+  .featured-card > .card-title {
+    grid-area: title;
+  }
+
+  .featured-card > .tile-description {
+    grid-area: line;
+    font-size: 21px;
+    line-height: 1.381002381;
+    letter-spacing: 0.011em;
+  }
+
+  /* The column divider already separates the numbers; no second rule here. */
+  .featured-card > .featured-guardrails {
+    grid-area: guard;
+    margin-top: 24px;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .featured-card > .button-group {
+    grid-area: cta;
+    align-self: start;
+    justify-self: start;
+  }
+
+  .featured-card > .stats {
+    grid-area: stats;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    margin-top: 0;
+    padding-inline-start: 40px;
+    border-inline-start: 1px solid var(--divider);
+  }
+
+  .featured-card .stat {
+    padding: 20px 0;
+    border-top: 1px solid var(--divider);
+  }
+
+  .featured-card .stat:first-child {
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .featured-card .stat:last-child {
+    padding-bottom: 0;
+  }
+
+  .featured-card .stat-value {
+    font-size: 48px;
+    line-height: 1.0834933333;
+  }
+}
+
+/* Featured: the guardrails sit under the line, set apart by a hairline. */
 .featured-card .button-group {
   margin-top: 28px;
 }
@@ -1164,6 +1256,20 @@ main:focus {
   --flow-columns: 4;
 }
 
+/* Rows of three sit on a six-track grid, so a five-step flow can give its
+   last two steps half a row each instead of leaving a gap. */
+.flow[data-columns='3'] {
+  --flow-columns: 6;
+}
+
+.flow[data-columns='3'] .flow-step {
+  grid-column: span 2;
+}
+
+.flow[data-steps='5'] .flow-step:nth-child(n + 4) {
+  grid-column: span 3;
+}
+
 .flow-step {
   position: relative;
   display: flex;
@@ -1242,7 +1348,7 @@ main:focus {
 /* Phones: one column, number beside the text, connectors run down. */
 @media (max-width: 734px) {
   .flow,
-  .flow[data-columns='4'] {
+  .flow[data-columns] {
     --flow-columns: 1;
     --flow-gap: 12px;
     row-gap: var(--flow-gap);
@@ -1261,6 +1367,10 @@ main:focus {
 
   .flow-number {
     flex: none;
+  }
+
+  .flow[data-columns] .flow-step:nth-child(n) {
+    grid-column: auto;
   }
 
   .flow[data-columns] .flow-step:nth-child(n)::after {

@@ -57,7 +57,7 @@ export function Projects({ onOpenWriteup }: { onOpenWriteup: (entry: ResumeEntry
         <h2 id="projects-title" className="section-headline" data-settle="">
           Projects
         </h2>
-        <div className="card-grid projects-track" ref={trackRef}>
+        <div className="card-grid card-grid-lead projects-track" ref={trackRef}>
           {projects.map((p) => (
             <article
               className="card project-card"
