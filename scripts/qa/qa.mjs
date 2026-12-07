@@ -555,7 +555,7 @@ for (const colorScheme of ['light', 'dark']) {
   await page.click('.modal-headline'); await page.waitForTimeout(400);
   check(await page.evaluate(() => document.querySelector('dialog.modal').open), 'click inside modal content keeps it open');
   const link = await page.locator('dialog.modal a.button').getAttribute('href');
-  check(link === 'https://ninpo.com', 'modal link points at entry href ' + link);
+  check(link === 'https://www.ninpo.com/en/', 'modal link points at entry href ' + link);
   await page.keyboard.press('Escape'); await page.waitForTimeout(400);
   check(errors.length === 0, 'modal: no errors ' + errors.join('|'));
   await ctx.close();
@@ -620,7 +620,7 @@ for (const colorScheme of ['light', 'dark']) {
     else check(l.href === '/resume.pdf' || (l.href === '/' && l.text === 'Muhammad Abdullah'), `internal ${l.href}`);
   }
   // external link click actually opens a popup
-  const [popup] = await Promise.all([page.waitForEvent('popup'), page.click('.tile a[href="https://ninpo.com"]')]);
+  const [popup] = await Promise.all([page.waitForEvent('popup'), page.click('.tile a[href="https://www.ninpo.com/en/"]')]);
   check(/ninpo\.com/.test(popup.url()) || popup.url().startsWith('chrome-error') /* sandbox has no route to ninpo.com; the tab still opened */, 'external CTA opens new tab: ' + popup.url());
   await popup.close();
   const dupIds = ids.filter((id, i) => ids.indexOf(id) !== i);
