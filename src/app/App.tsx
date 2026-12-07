@@ -9,6 +9,7 @@ import { Footer } from './components/Footer';
 import { BackToTop } from './components/BackToTop';
 import { Projects } from './components/Projects';
 import { CaseStudies } from './components/CaseStudies';
+import { Featured } from './components/Featured';
 import { CommandPalette } from './components/CommandPalette';
 import { Toaster } from './components/Toast';
 import { SectionChips } from './components/SectionChips';
@@ -70,6 +71,8 @@ export default function App() {
             </div>
           </div>
         </section>
+
+        <Featured onOpen={setOpenEntry} />
 
         <section id="experience" className="section" aria-labelledby="experience-title">
           <div className="viewport-content">

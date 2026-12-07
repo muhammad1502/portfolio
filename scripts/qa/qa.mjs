@@ -116,7 +116,7 @@ for (const colorScheme of ['light', 'dark']) {
     check(r.smallTargets.length === 0, `${tag}: all targets >= 24x24 (WCAG 2.5.8) ${JSON.stringify(r.smallTargets)}`);
     check(!r.statMisaligned, `${tag}: stat numbers aligned per row`);
     check(r.theme === colorScheme, `${tag}: theme follows system (${r.theme})`);
-    check(JSON.stringify(r.stats) === JSON.stringify(['100+', '1,210', '95%+', '20%', '37', '9', '37', '18/18']), `${tag}: counters land on data values ${r.stats.join(' ')}`);
+    check(JSON.stringify(r.stats) === JSON.stringify(['1,210', '412', '3 weeks', '100+', '1,210', '95%+', '20%', '37', '9', '37', '18/18']), `${tag}: counters land on data values ${r.stats.join(' ')}`);
     check(r.navLinksVisible === width > 833 && r.menuBtnVisible === width <= 833, `${tag}: nav mode correct (links ${r.navLinksVisible}, menu ${r.menuBtnVisible})`);
     check(!r.navOverlap && r.navH === 44, `${tag}: nav 44px, no overlap (h=${r.navH})`);
     check(errors.length === 0, `${tag}: no console/network errors ${errors.join(' | ')}`);
@@ -127,7 +127,7 @@ for (const colorScheme of ['light', 'dark']) {
 // ---------- 2. nav links + anchors (desktop) ----------
 {
   const { ctx, page, errors } = await open();
-  for (const id of ['about', 'experience', 'cases', 'projects', 'skills', 'certifications', 'contact']) {
+  for (const id of ['about', 'featured', 'experience', 'cases', 'projects', 'skills', 'certifications', 'contact']) {
     await page.click(`.globalnav-list a[href="#${id}"]`);
     await scrollSettled(page);
     const top = await page.evaluate((id) => {
@@ -333,9 +333,9 @@ for (const colorScheme of ['light', 'dark']) {
   const state = () => page.evaluate(() => { const d = document.querySelector('dialog.palette'); return { open: d.open, focus: document.activeElement?.className, opts: d.querySelectorAll('[role=option]').length, active: document.querySelector('.palette-input').getAttribute('aria-activedescendant') }; });
   await page.keyboard.press('Control+k'); await page.waitForTimeout(300);
   const s1 = await state();
-  check(s1.open && s1.focus === 'palette-input' && s1.opts === 12 && s1.active === 'cmd-go-about', 'Ctrl+K opens the palette with the search focused and 12 actions ' + JSON.stringify(s1));
+  check(s1.open && s1.focus === 'palette-input' && s1.opts === 13 && s1.active === 'cmd-go-about', 'Ctrl+K opens the palette with the search focused and 13 actions ' + JSON.stringify(s1));
   await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown');
-  check((await state()).active === 'cmd-go-cases', 'arrow keys move the highlighted option');
+  check((await state()).active === 'cmd-go-experience', 'arrow keys move the highlighted option');
   await page.keyboard.type('cv'); await page.waitForTimeout(100);
   const s2 = await state();
   check(s2.opts === 1 && s2.active === 'cmd-download', 'typing filters results ' + JSON.stringify(s2));
@@ -363,7 +363,7 @@ for (const colorScheme of ['light', 'dark']) {
   check(tilt.rx > 0 && tilt.ry > 0 && tilt.ry <= 2 && tilt.tf.startsWith('matrix3d'), 'contact card tilts toward the cursor (≤2°) ' + JSON.stringify(tilt));
   await page.mouse.move(2, 2);
   // hovering a stat replays its count-up
-  const stat = page.locator('.stat-value').first(); await stat.scrollIntoViewIfNeeded(); await page.waitForTimeout(1800);
+  const stat = page.locator('#experience .stat-value').first(); await stat.scrollIntoViewIfNeeded(); await page.waitForTimeout(1800);
   await stat.hover(); await page.waitForTimeout(150);
   const mid = await stat.evaluate((el) => el.querySelector('span[aria-hidden="true"]:not(.stat-value-ghost)').textContent);
   await page.waitForTimeout(1600);
@@ -466,7 +466,7 @@ for (const colorScheme of ['light', 'dark']) {
   const { ctx, page, errors } = await open();
   const btns = page.locator('#cases .button');
   const n = await btns.count();
-  check(n === 8, 'eight case study buttons ' + n);
+  check(n === 7, 'seven case study buttons ' + n);
   // Client and people names that must never be published, stored only as
   // truncated SHA-256 fingerprints so this public file doesn't reveal them.
   // Add one: node -e "console.log(require('crypto').createHash('sha256').update('name in lowercase').digest('hex').slice(0,16))"
@@ -490,9 +490,9 @@ for (const colorScheme of ['light', 'dark']) {
   sources.push(await (await fetch(BASE + 'llms.txt')).text());
   const leaks = fingerprintHits(sources.join(' '));
   check(leaks.length === 0, 'no client identifiers on the page, in scripts or llms.txt ' + leaks.join(','));
-  // The first four case studies: exact titles and section counts.
+  // The first three case studies: exact titles and section counts (the step
+  // flow is checked on its own below, so it is not counted as a section here).
   const EXPECTED_CASES = [
-    ['Closing routine alerts only with proof', 5],
     ['An admin login nobody expected', 4],
     ['A PDF editor that was really an infostealer', 4],
     ['A remote-access installer that never ran', 4],
@@ -501,13 +501,119 @@ for (const colorScheme of ['light', 'dark']) {
     const b = btns.nth(i);
     const card = await b.evaluate((el) => el.closest('article').querySelector('.card-title').textContent);
     await b.scrollIntoViewIfNeeded(); await page.waitForTimeout(250); await b.click(); await page.waitForTimeout(600);
-    const m = await page.evaluate(() => { const d = document.querySelector('dialog.modal'); return { open: d.open, title: d.querySelector('.modal-headline')?.textContent, sections: d.querySelectorAll('.modal-section-title').length, emdash: (d.innerText.match(/\u2014/g) || []).length }; });
+    const m = await page.evaluate(() => { const d = document.querySelector('dialog.modal'); return { open: d.open, title: d.querySelector('.modal-headline')?.textContent, sections: d.querySelectorAll('.modal-section:not(:has(.flow)) > .modal-section-title').length, emdash: (d.innerText.match(/\u2014/g) || []).length }; });
     check(m.open && m.title === card && m.sections >= 3 && m.emdash === 0, `case study ${i + 1} opens with its sections ` + JSON.stringify(m));
     if (EXPECTED_CASES[i]) check(m.title === EXPECTED_CASES[i][0] && m.sections === EXPECTED_CASES[i][1] && m.emdash === 0, `case study ${i + 1} is "${EXPECTED_CASES[i][0]}" with ${EXPECTED_CASES[i][1]} sections, no em dashes ` + JSON.stringify(m));
     await page.keyboard.press('Escape'); await page.waitForTimeout(400);
     check(await page.evaluate(() => document.activeElement?.textContent.startsWith('Read write-up')), `focus returns to case study ${i + 1} button`);
   }
   check(errors.length === 0, 'case studies: no errors ' + errors.join('|'));
+  await ctx.close();
+}
+
+// ---------- 2k. featured block + write-up step flows ----------
+{
+  const { ctx, page, errors } = await open();
+  const f = await page.evaluate(() => {
+    const sec = document.getElementById('featured');
+    const ids = [...document.querySelectorAll('main > section[id]')].map((s) => s.id);
+    return {
+      exists: !!sec,
+      afterAbout: ids.indexOf('featured') === ids.indexOf('about') + 1 && ids.indexOf('experience') === ids.indexOf('featured') + 1,
+      kicker: sec?.querySelector('.tile-eyebrow')?.textContent,
+      title: sec?.querySelector('.card-title')?.textContent,
+      line: sec?.querySelector('.tile-description')?.textContent,
+      stats: [...(sec?.querySelectorAll('.stat') ?? [])].map((s) => [s.querySelector('.visually-hidden').textContent, s.querySelector('.stat-label').textContent]),
+      guardrails: sec?.querySelector('.featured-guardrails')?.textContent,
+      buttons: [...(sec?.querySelectorAll('.button') ?? [])].map((b) => b.textContent),
+      nav: [...document.querySelectorAll('.globalnav-list a')].map((a) => a.getAttribute('href')).indexOf('#featured'),
+      chips: !!document.querySelector('.section-chip[href="#featured"]'),
+      footer: !!document.querySelector('.footer a[href="#featured"]'),
+      inCases: [...document.querySelectorAll('#cases .card-title')].some((t) => t.textContent === 'Closing routine alerts only with proof'),
+    };
+  });
+  check(f.exists && f.afterAbout, 'featured section sits right after About, before Experience ' + JSON.stringify(f.afterAbout));
+  check(f.kicker === 'Automation · Python and Elastic' && f.title === 'Closing routine alerts only with proof' && f.line === 'A Python pipeline that checks each routine alert against the evidence in Elastic before closing it with a written reason, and hands everything else to an analyst.' && f.guardrails === 'Every rule is scoped to one client and one exact behavior. High-risk alerts always go to a person.', 'featured copy is exact ' + JSON.stringify([f.kicker, f.title]));
+  check(JSON.stringify(f.stats) === JSON.stringify([['1,210', 'alerts closed with verified evidence'], ['412', 'escalated for analyst review'], ['3 weeks', 'from launch']]), 'featured has its 3 stats ' + JSON.stringify(f.stats));
+  check(f.buttons.length === 1 && f.buttons[0].startsWith('Read write-up'), 'featured has one "Read write-up" button ' + JSON.stringify(f.buttons));
+  check(f.nav === 1 && f.chips && f.footer, `featured is in the nav (position ${f.nav}), phone chips and footer`);
+  check(!f.inCases, 'the featured write-up is not repeated in Case studies');
+  const fb = page.locator('#featured .button');
+  await fb.scrollIntoViewIfNeeded(); await page.waitForTimeout(250); await fb.click(); await page.waitForTimeout(600);
+  const fm = await page.evaluate(() => { const d = document.querySelector('dialog.modal'); return { open: d.open, title: d.querySelector('.modal-headline')?.textContent, sections: d.querySelectorAll('.modal-section:not(:has(.flow)) > .modal-section-title').length }; });
+  check(fm.open && fm.title === 'Closing routine alerts only with proof' && fm.sections === 5, 'featured "Read write-up" opens the automation write-up with its 5 sections ' + JSON.stringify(fm));
+  await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+  check(await page.evaluate(() => document.activeElement?.closest('#featured') !== null && document.activeElement?.textContent.startsWith('Read write-up')), 'focus returns to the featured "Read write-up" button');
+
+  // Every write-up except GitLab has an <ol> step flow with the exact steps.
+  const FLOWS = {
+    'Closing routine alerts only with proof': ['How the pipeline works', 4],
+    'An admin login nobody expected': ['How it unfolded', 6],
+    'A PDF editor that was really an infostealer': ['How it unfolded', 5],
+    'A remote-access installer that never ran': ['How it unfolded', 5],
+    'A malware alert that was really a compiler': ['The process chain', 5],
+    'Bank security codes that "never arrived"': ['How it unfolded', 5],
+    'Unpacking a malicious USB drive': ['The chain', 5],
+    'A phishing link that asked for a device code': ['How it unfolded', 5],
+  };
+  const flowProbe = () => {
+    const d = document.querySelector('dialog.modal');
+    const ol = d.querySelector('ol.flow');
+    const secs = [...d.querySelectorAll('.modal-section')];
+    return {
+      title: d.querySelector('.modal-headline')?.textContent,
+      flows: d.querySelectorAll('.flow').length,
+      tag: ol?.tagName,
+      label: ol?.getAttribute('aria-label'),
+      heading: ol?.closest('.modal-section')?.querySelector('.modal-section-title')?.textContent,
+      steps: ol ? ol.querySelectorAll(':scope > li').length : 0,
+      position: secs.findIndex((s) => s.querySelector('.flow')),
+      emdash: (d.innerText.match(/\u2014/g) || []).length,
+      overflow: ol ? Math.max(0, ol.scrollWidth - ol.clientWidth, ...[...ol.children].map((li) => li.getBoundingClientRect().right - d.querySelector('.modal-scroll').getBoundingClientRect().right)) : 0,
+    };
+  };
+  const seen = new Set();
+  for (const sel of ['#featured .button', '#cases .button', '#projects .button:not(.button-secondary)']) {
+    const btns = page.locator(sel);
+    for (let i = 0; i < (await btns.count()); i++) {
+      const b = btns.nth(i);
+      await b.scrollIntoViewIfNeeded(); await page.waitForTimeout(200); await b.click(); await page.waitForTimeout(500);
+      const r = await page.evaluate(flowProbe);
+      seen.add(r.title);
+      const want = FLOWS[r.title];
+      if (want) check(r.flows === 1 && r.tag === 'OL' && r.label === want[0] && r.heading === want[0] && r.steps === want[1] && r.position === 1 && r.emdash === 0, `"${r.title}" has its ${want[1]}-step flow "${want[0]}" after the first section ` + JSON.stringify(r));
+      else check(r.flows === 0, `"${r.title}" has no step flow`);
+      await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+    }
+  }
+  check(Object.keys(FLOWS).every((t) => seen.has(t)) && seen.size === 9, `all 9 write-ups checked for flows (${seen.size})`);
+  check(errors.length === 0, 'featured and flows: no errors ' + errors.join('|'));
+  await ctx.close();
+}
+// Flow layout at every width: no horizontal overflow; rows on wide screens, one column on phones.
+for (const width of [320, 360, 390, 414, 600, 734, 735, 833, 834, 1024, 1068, 1069, 1280, 1440, 1920]) {
+  const { ctx, page, errors } = await open({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
+  const out = [];
+  for (const sel of ['#featured .button', '#cases .project-card:nth-child(1) .button']) {
+    const b = page.locator(sel);
+    await b.scrollIntoViewIfNeeded(); await page.waitForTimeout(150); await b.click(); await page.waitForTimeout(300);
+    out.push(await page.evaluate(() => {
+      const d = document.querySelector('dialog.modal');
+      const sc = d.querySelector('.modal-scroll');
+      const ol = d.querySelector('ol.flow');
+      const lis = [...ol.children].map((li) => li.getBoundingClientRect());
+      const tops = new Set(lis.map((r) => Math.round(r.top)));
+      const box = sc.getBoundingClientRect();
+      // Connector pseudo-elements stay inside the list's box.
+      const conn = [...ol.children].map((li, i) => { const s = getComputedStyle(li, '::after'); return s.content === 'none' ? null : [i, s.left, s.top]; }).filter(Boolean);
+      return { scrollX: sc.scrollWidth - sc.clientWidth, docX: document.documentElement.scrollWidth - innerWidth, outside: lis.filter((r) => r.left < box.left - 1 || r.right > box.right + 1).length, rows: tops.size, n: lis.length, connectors: conn.length };
+    }));
+    await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+  }
+  const ok = out.every((r) => r.scrollX <= 0 && r.docX <= 0 && r.outside === 0 && r.connectors === r.n - r.rows + (width <= 734 ? r.rows - 1 : 0));
+  const stacked = out.every((r) => (width <= 734 ? r.rows === r.n : r.rows < r.n));
+  check(ok && stacked, `${width}px: step flows fit with no horizontal overflow, ${width <= 734 ? 'one column' : 'in rows'}, connectors only between steps ${JSON.stringify(out)}`);
+  check(errors.length === 0, `${width}px flows: no errors ${errors.join('|')}`);
   await ctx.close();
 }
 
@@ -585,7 +691,7 @@ for (const colorScheme of ['light', 'dark']) {
   check(await page.evaluate(() => document.getElementById('globalnav-flyout').hasAttribute('inert')), 'closed flyout is inert (not tabbable)');
   await toggle.click(); await page.waitForTimeout(500);
   const st = await page.evaluate(() => ({ exp: document.querySelector('.globalnav-menu-toggle').getAttribute('aria-expanded'), vis: getComputedStyle(document.querySelector('.globalnav-flyout')).visibility, lock: document.documentElement.style.overflow, links: [...document.querySelectorAll('.globalnav-flyout-link')].filter((a) => { const b = a.getBoundingClientRect(); return document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2)?.closest('a') === a; }).length }));
-  check(st.exp === 'true' && st.vis === 'visible' && st.lock === 'hidden' && st.links === 7, `menu opens: ${JSON.stringify(st)}`);
+  check(st.exp === 'true' && st.vis === 'visible' && st.lock === 'hidden' && st.links === 8, `menu opens: ${JSON.stringify(st)}`);
   await page.click('.globalnav-flyout-link[href="#skills"]'); await scrollSettled(page);
   const after = await page.evaluate(() => ({ exp: document.querySelector('.globalnav-menu-toggle').getAttribute('aria-expanded'), top: Math.round(document.getElementById('skills').getBoundingClientRect().top), lock: document.documentElement.style.overflow }));
   check(after.exp === 'false' && Math.abs(after.top - 88) <= 1 && after.lock === '', `menu link navigates + closes, section lands below nav + chips ${JSON.stringify(after)}`);
@@ -673,7 +779,7 @@ for (const width of [1440, 390]) {
 {
   const { ctx, page } = await open({ reducedMotion: 'reduce' });
   const stats = await page.evaluate(() => [...document.querySelectorAll('.stat-value > span[aria-hidden="true"]:not(.stat-value-ghost)')].map((s) => s.textContent).join(' '));
-  check(stats === '100+ 1,210 95%+ 20% 37 9 37 18/18', 'reduced motion: counters show final values immediately');
+  check(stats === '1,210 412 3 weeks 100+ 1,210 95%+ 20% 37 9 37 18/18', 'reduced motion: counters show final values immediately');
   await ctx.close();
 }
 
@@ -726,6 +832,11 @@ for (const colorScheme of ['light', 'dark']) for (const width of [1440, 390]) {
   await page.locator('.tile .button:not(.button-secondary)').nth(2).click(); await page.waitForTimeout(300);
   const vm = await page.evaluate(async () => (await axe.run(document.querySelector('dialog.modal'), { runOnly: ['wcag2a', 'wcag2aa'] })).violations.map((x) => `${x.id}: ${x.nodes.map((n) => n.target.join(' ')).join(', ')}`));
   check(vm.length === 0, `axe modal ${colorScheme} ${width}: ${vm.join(' || ') || 'clean'}`);
+  // and a write-up with a step flow (6 steps, the longest)
+  await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+  await page.locator('#cases .project-card').first().locator('.button').click(); await page.waitForTimeout(300);
+  const vf = await page.evaluate(async () => (await axe.run(document.querySelector('dialog.modal'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations.map((x) => `${x.id}: ${x.nodes.map((n) => n.target.join(' ')).join(', ')}`));
+  check(vf.length === 0, `axe write-up with step flow ${colorScheme} ${width}: ${vf.join(' || ') || 'clean'}`);
   await ctx.close();
 }
 
@@ -791,8 +902,8 @@ for (const colorScheme of ['light', 'dark']) for (const width of [1440, 390]) {
   check(r.primaryBtnsBlue && r.secondaryBtns && r.linksBlue, `${tag}: filled buttons keep --btn-bg, outline buttons keep --btn-outline, contact links keep --link (${[...new Set(r.inlineLinks)].join(', ')})`);
   check(r.minRatio >= 4.5, `${tag}: highlight contrast >= 4.5:1 on page (min ${r.minRatio} at ${r.worst})`);
   check(r.hoverRatio >= 4.5, `${tag}: highlight contrast >= 4.5:1 under the card hover spotlight (${r.hoverRatio})`);
-  // Inside a case study write-up modal: kicker and metric emphasis on the panel background.
-  await page.locator('#cases .project-card .button').first().click(); await page.waitForTimeout(500);
+  // Inside the featured write-up modal: kicker, metric emphasis and flow numbers on the panel background.
+  await page.locator('#featured .button').click(); await page.waitForTimeout(500);
   const m = await page.evaluate(() => { const d = document.querySelector('dialog.modal[open]'); return d && { eyebrow: !!d.querySelector('.tile-eyebrow'), metrics: d.querySelectorAll('.metric').length }; });
   const rm = await page.evaluate(highlightProbe, 'dialog.modal[open]');
   check(m && m.eyebrow && m.metrics > 0 && rm.wrong.length === 0 && rm.interactive.length === 0 && rm.minRatio >= 4.5, `${tag}: write-up modal kicker and ${m?.metrics} metric runs use --highlight, contrast min ${rm.minRatio} (${rm.worst}) ${rm.wrong.join(' | ')}`);
