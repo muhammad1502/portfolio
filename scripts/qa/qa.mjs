@@ -490,10 +490,12 @@ for (const colorScheme of ['light', 'dark']) {
   sources.push(await (await fetch(BASE + 'llms.txt')).text());
   const leaks = fingerprintHits(sources.join(' '));
   check(leaks.length === 0, 'no client identifiers on the page, in scripts or llms.txt ' + leaks.join(','));
-  // The two newest case studies lead the section: exact titles and section counts.
+  // The first four case studies: exact titles and section counts.
   const EXPECTED_CASES = [
     ['Closing routine alerts only with proof', 5],
     ['An admin login nobody expected', 4],
+    ['A PDF editor that was really an infostealer', 4],
+    ['A remote-access installer that never ran', 4],
   ];
   for (let i = 0; i < n; i++) {
     const b = btns.nth(i);
