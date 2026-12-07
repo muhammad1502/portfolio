@@ -6,7 +6,7 @@ const METRIC = /\*\*(.+?)\*\*/g;
 
 /**
  * Renders body copy from resume-data.ts, promoting each **marked** run to an
- * emphasized <strong class="metric"> (weight + primary colour). Keeps the data
+ * emphasized <strong class="metric"> (weight + primary colour; teal only in About). Keeps the data
  * layer pure strings.
  */
 export function renderMetrics(text: string): ReactNode {

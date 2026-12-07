@@ -31,7 +31,7 @@ export function ExperienceTile({ entry, onLearnMore }: ExperienceTileProps) {
         {entry.description && <p className="tile-description">{renderMetrics(entry.description)}</p>}
 
         {entry.stats && (
-          <dl className="stats">
+          <dl className="stats" data-count={entry.stats.length}>
             {entry.stats.map((s) => (
               <div className="stat" key={s.label}>
                 <dt className="stat-label">{s.label}</dt>

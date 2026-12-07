@@ -18,7 +18,7 @@ export function Featured({ onOpen }: { onOpen: (entry: ResumeEntry) => void }) {
             {f.title}
           </h3>
           <p className="tile-description">{f.line}</p>
-          <dl className="stats">
+          <dl className="stats" data-count={f.stats.length}>
             {f.stats.map((s) => (
               <div className="stat" key={s.label}>
                 <dt className="stat-label">{s.label}</dt>
