@@ -594,7 +594,7 @@ for (const colorScheme of ['light', 'dark']) {
 for (const width of [320, 360, 390, 414, 600, 734, 735, 833, 834, 1024, 1068, 1069, 1280, 1440, 1920]) {
   const { ctx, page, errors } = await open({ viewport: { width, height: 900 }, reducedMotion: 'reduce' });
   const out = [];
-  for (const sel of ['#featured .button', '#cases .project-card:nth-child(1) .button']) {
+  for (const sel of ['#featured .button', '#cases .project-card:nth-child(1) .button', '#cases .project-card:nth-child(2) .button']) {
     const b = page.locator(sel);
     await b.scrollIntoViewIfNeeded(); await page.waitForTimeout(150); await b.click(); await page.waitForTimeout(300);
     out.push(await page.evaluate(() => {
@@ -606,13 +606,31 @@ for (const width of [320, 360, 390, 414, 600, 734, 735, 833, 834, 1024, 1068, 10
       const box = sc.getBoundingClientRect();
       // Connector pseudo-elements stay inside the list's box.
       const conn = [...ol.children].map((li, i) => { const s = getComputedStyle(li, '::after'); return s.content === 'none' ? null : [i, s.left, s.top]; }).filter(Boolean);
-      return { scrollX: sc.scrollWidth - sc.clientWidth, docX: document.documentElement.scrollWidth - innerWidth, outside: lis.filter((r) => r.left < box.left - 1 || r.right > box.right + 1).length, rows: tops.size, n: lis.length, connectors: conn.length };
+      // Balanced rows: every row's last card ends at the list's right edge (no gap).
+      const olBox = ol.getBoundingClientRect();
+      const rowEnds = [...tops].map((t) => Math.max(...lis.filter((r) => Math.round(r.top) === t).map((r) => r.right)));
+      const gaps = rowEnds.filter((r) => olBox.right - r > 1).length;
+      return { scrollX: sc.scrollWidth - sc.clientWidth, docX: document.documentElement.scrollWidth - innerWidth, outside: lis.filter((r) => r.left < box.left - 1 || r.right > box.right + 1).length, rows: tops.size, n: lis.length, connectors: conn.length, gaps };
     }));
     await page.keyboard.press('Escape'); await page.waitForTimeout(300);
   }
-  const ok = out.every((r) => r.scrollX <= 0 && r.docX <= 0 && r.outside === 0 && r.connectors === r.n - r.rows + (width <= 734 ? r.rows - 1 : 0));
+  const ok = out.every((r) => r.scrollX <= 0 && r.docX <= 0 && r.outside === 0 && r.gaps === 0 && r.connectors === r.n - r.rows + (width <= 734 ? r.rows - 1 : 0));
   const stacked = out.every((r) => (width <= 734 ? r.rows === r.n : r.rows < r.n));
-  check(ok && stacked, `${width}px: step flows fit with no horizontal overflow, ${width <= 734 ? 'one column' : 'in rows'}, connectors only between steps ${JSON.stringify(out)}`);
+  check(ok && stacked, `${width}px: step flows (4, 6 and 5 steps) fit with no horizontal overflow, ${width <= 734 ? 'one column' : 'in full rows with no gaps'}, connectors only between steps ${JSON.stringify(out)}`);
+  // Odd-count grids lead with a full-width first card on wide screens; no card trails alone.
+  const grids = await page.evaluate(() => ['#cases', '#projects'].map((id) => {
+    const grid = document.querySelector(`${id} .card-grid`);
+    const cards = [...grid.children].map((c) => c.getBoundingClientRect());
+    const gb = grid.getBoundingClientRect();
+    const rows = {};
+    cards.forEach((r) => { (rows[Math.round(r.top)] ||= []).push(r); });
+    const sizes = Object.keys(rows).sort((a, b) => a - b).map((k) => rows[k].length);
+    return { id, display: getComputedStyle(grid).display, sizes, firstFull: Math.abs(cards[0].width - gb.width) < 2 };
+  }));
+  if (width >= 1069) check(grids.every((g) => g.firstFull && g.sizes[0] === 1 && g.sizes.slice(1).every((n) => n === 2)), `${width}px: case studies and projects lead with one full-width card, then pairs ${JSON.stringify(grids)}`);
+  // Featured: story and numbers side by side on wide screens, stacked below.
+  const fl = await page.evaluate(() => { const c = document.querySelector('#featured .featured-card'); const t = c.querySelector('.card-title').getBoundingClientRect(); const s = c.querySelector('.stats').getBoundingClientRect(); const b = c.querySelector('.button').getBoundingClientRect(); return { side: s.left >= t.right, below: s.top >= t.bottom, btn: Math.round(b.width), btnInCard: b.left >= c.getBoundingClientRect().left }; });
+  check((width >= 1069 ? fl.side : fl.below) && fl.btnInCard, `${width}px: featured numbers sit ${width >= 1069 ? 'beside' : 'below'} the story ${JSON.stringify(fl)}`);
   check(errors.length === 0, `${width}px flows: no errors ${errors.join('|')}`);
   await ctx.close();
 }
