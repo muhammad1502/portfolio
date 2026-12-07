@@ -13,7 +13,7 @@ const PRINT_CSS = `
   src: url(${interLatin}) format('woff2');
 }
 html, body { margin: 0; padding: 0; background: #fff; }
-@page { size: letter; margin: 0.5in 0.6in; }
+@page { size: letter; margin: 0.4in 0.55in; }
 @media print {
   body { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }
@@ -55,7 +55,7 @@ function emphasize(text: string): ReactNode {
 }
 
 const heading: CSSProperties = {
-  margin: '12px 0 5px',
+  margin: '10px 0 4px',
   paddingBottom: 3,
   borderBottom: `1px solid ${RULE}`,
   fontSize: 10.5,
@@ -64,7 +64,7 @@ const heading: CSSProperties = {
   textTransform: 'uppercase',
   color: INK,
 };
-const body: CSSProperties = { fontSize: 9.5, lineHeight: 1.39, color: INK };
+const body: CSSProperties = { fontSize: 9.5, lineHeight: 1.34, color: INK };
 const link: CSSProperties = { color: LINK, textDecoration: 'none' };
 
 function Entry({ e }: { e: ResumeEntry }) {
@@ -82,7 +82,7 @@ function Entry({ e }: { e: ResumeEntry }) {
       {e.sections && (
         <ul style={{ margin: '3px 0 0', paddingLeft: 14 }}>
           {e.sections.map((s) => (
-            <li key={s.label} style={{ ...body, marginTop: 1.5 }}>
+            <li key={s.label} style={{ ...body, marginTop: 0.5 }}>
               <span style={{ fontWeight: 600 }}>{s.label}:</span> {emphasize(s.text)}
             </li>
           ))}
@@ -130,7 +130,7 @@ export function PrintResume() {
 
       <h2 style={heading}>Projects</h2>
       {projects.map((p) => (
-        <div key={p.id} style={{ ...body, marginBottom: 2 }}>
+        <div key={p.id} style={{ ...body, marginBottom: 1 }}>
           <a href={p.href} style={{ ...link, fontWeight: 600 }}>
             {p.name}
           </a>
@@ -141,14 +141,14 @@ export function PrintResume() {
 
       <h2 style={heading}>Skills</h2>
       {skills.map((s) => (
-        <div key={s.id} style={{ ...body, marginBottom: 2 }}>
+        <div key={s.id} style={{ ...body, marginBottom: 1 }}>
           <span style={{ fontWeight: 600 }}>{s.label}:</span> {s.value}
         </div>
       ))}
 
       <h2 style={heading}>Certifications and training</h2>
       {certifications.map((c) => (
-        <div key={c.id} style={{ ...body, marginBottom: 2 }}>
+        <div key={c.id} style={{ ...body, marginBottom: 1 }}>
           <span style={{ fontWeight: 600 }}>{c.name}</span>
           {!c.name.includes(c.issuer) && <span>, {c.issuer}</span>}
           <span style={{ color: MUTED }}>
