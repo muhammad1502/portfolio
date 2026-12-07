@@ -10,12 +10,14 @@
 ## Current role: Security Operations Analyst, Ninpo Inc. (Oct 2024 to present, Ottawa, Canada, remote)
 SOC analyst for a Canadian cybersecurity firm, handling threat detection, incident response and IT operations for 70+ North American client organizations across 150+ monitored environments.
 
-- Incident response: Supported the response to an active, threat actor-led ransomware attack by isolating compromised domain controllers and ESXi hosts before large-scale encryption.
-- Threat hunting and triage: Investigates 100+ alerts a week in Elastic SIEM and classifies phishing in Perception Point with 95%+ accuracy. Findings have ranged from compromised VPN credentials to unauthorized RDP lateral movement.
+- Incident response: Supported the response to an active, threat actor-led ransomware attack by isolating compromised domain controllers and ESXi hosts before large-scale encryption. Across other incidents, isolated or confirmed the isolation of about 30 hosts.
+- Threat hunting and triage: Investigates 100+ alerts a week in Elastic SIEM and classifies phishing in Perception Point with 95%+ accuracy. Findings have ranged from compromised VPN credentials to unauthorized RDP lateral movement. Has written 2,200+ investigation notes on more than 1,900 tickets.
 - Triage automation: Built a Python auto-triage pipeline (AI-assisted development) that matches each alert against narrowly scoped rules, confirms the evidence in Elastic with ES|QL before closing it with a written reason, and sends anything it cannot clear to Slack for an analyst. In its first three weeks it closed 1,210 alerts and escalated 412 for review.
+- Investigations: Flagged sign-ins from an anonymous hosting network and had the account locked as a precaution; the follow-up showed a stolen session token replay blocked by Conditional Access. Helped trace unauthorized online distribution of a client's films across search engines, torrent sites and dark web search engines.
+- Email security: Added every user to the email-security VIP list across 10 client tenants so impersonation protection covers the whole company.
 - Detection engineering: Tuned SIEM detection rules with engineering, cutting false positives by 20% using baseline behavior analysis and log correlation.
 - Endpoint hardening: Audited Elastic EDR health across hybrid environments and fixed hosts where anti-tampering protection had been turned off, reaching 100% telemetry coverage.
-- IT operations and Microsoft 365: Administers Microsoft 365 tenants through Pax8, configures VPNs and firewall updates, resolves client support tickets and provisions endpoints for new hires.
+- IT operations and Microsoft 365: Administers Microsoft 365 tenants through Pax8, configures VPNs and firewall updates and provisions endpoints for new hires. Resolved 100+ IT support tickets in Zoho Desk in 2026 (Microsoft 365 mail and access, onboarding and offboarding, laptops, VPN, business apps such as QuickBooks) and reviewed and decided on requests to connect AI tools to Microsoft 365.
 - Reporting: Built incident metrics mapped to MITRE ATT&CK, giving leadership clear data on adversary TTPs.
 
 ## Other experience
@@ -25,6 +27,8 @@ SOC analyst for a Canadian cybersecurity firm, handling threat detection, incide
 ## Case studies (anonymized Ninpo work)
 - Closing routine alerts only with proof: a Python pipeline that verifies routine alerts against Elastic evidence (code signer, process tree, sign-in baseline) before closing them, with high-risk alert types always left to a person.
 - An admin login nobody expected: an unexpected WordPress administrator sign-in from a hosting provider abroad, checked against sign-in history, failed attempts and Microsoft 365 travel activity before escalating to the client; it was a former contractor's old account, since removed.
+- A PDF editor that was really an infostealer: a threat intel hash match traced to a publicly reported campaign spreading a trojanized PDF editor; the laptop was flagged for isolation and the client replaced it.
+- A remote-access installer that never ran: a phishing download carrying a trojanized remote-access installer, shown from endpoint logs to have been quarantined before execution.
 - A malware alert that was really a compiler: a machine-learning malware alert on an IIS web server traced to ASP.NET dynamic compilation.
 - Bank security codes that "never arrived": "missing" emails traced to deletion after delivery using Message Trace and mailbox audit logs.
 - Unpacking a malicious USB drive: a VBScript to batch to DLL chain blocked by Elastic, with the payload recovered for analysis.
@@ -38,7 +42,7 @@ SOC analyst for a Canadian cybersecurity firm, handling threat detection, incide
 ## Skills
 - Security operations: Elastic Security (SIEM and EDR), incident response, alert triage and triage automation, phishing analysis with Perception Point, dark web and leaked credential monitoring with NordStellar, IOC hunting, OSINT
 - Threat detection: MITRE ATT&CK mapping, TTP analysis, Sysmon, Osquery, anomaly detection, Cyber Kill Chain
-- Infrastructure and admin: Microsoft 365 Defender and Admin via Pax8, Action1 and Datto RMM, SonicWall and WatchGuard firewall & VPN, RDP/SSH forensics, VMware ESXi, Windows and Linux
+- Infrastructure and admin: Microsoft 365 Defender and Admin via Pax8, Action1 and Datto RMM, Zoho Desk, SonicWall and WatchGuard firewall & VPN, RDP/SSH forensics, VMware ESXi, Windows and Linux
 - Data and programming: Python (Pandas, NumPy, OOP), Elastic ES|QL and KQL, REST APIs (GitLab, Slack, VirusTotal), Bash, SQL, Regex, Jupyter, Matplotlib
 - Web design and development: Responsive and accessible web design (WCAG 2.2), AI-assisted development (React, TypeScript), UX and growth audits, landing pages and interactive product demos
 

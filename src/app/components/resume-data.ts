@@ -121,15 +121,23 @@ export const experience: ResumeEntry[] = [
     sections: [
       {
         label: 'Incident response',
-        text: 'Supported the response to an active, **threat actor-led** ransomware attack by isolating compromised domain controllers and ESXi hosts before large-scale encryption.',
+        text: 'Supported the response to an active, **threat actor-led** ransomware attack by isolating compromised domain controllers and ESXi hosts before large-scale encryption. Across other incidents I have isolated or confirmed the isolation of about **30** hosts.',
       },
       {
         label: 'Threat hunting and triage',
-        text: 'Investigate **100+** alerts a week in Elastic SIEM and classify phishing in Perception Point with **95%+** accuracy. Findings have ranged from compromised VPN credentials to unauthorized RDP lateral movement.',
+        text: 'Investigate **100+** alerts a week in Elastic SIEM and classify phishing in Perception Point with **95%+** accuracy. Findings have ranged from compromised VPN credentials to unauthorized RDP lateral movement. I have written **2,200+** investigation notes on more than 1,900 tickets.',
       },
       {
         label: 'Triage automation',
         text: 'Built a Python auto-triage pipeline for our alert queue using AI-assisted development. Each alert is matched against narrowly scoped rules that confirm the evidence in Elastic with ES|QL before closing it with a written reason, and anything it cannot clear goes to Slack for an analyst. In its first three weeks it closed **1,210** alerts and escalated **412** for review.',
+      },
+      {
+        label: 'Investigations',
+        text: 'Flagged sign-ins from an anonymous hosting network and had the account locked as a precaution; the follow-up showed a stolen session token replay that Conditional Access blocked. Also helped trace unauthorized online distribution of a client\'s films across search engines, torrent sites and dark web search engines.',
+      },
+      {
+        label: 'Email security',
+        text: 'Added every user to the email-security VIP list across **10** client tenants, so impersonation protection covers the whole company, and documented them in our IT documentation system.',
       },
       {
         label: 'Detection engineering',
@@ -141,7 +149,7 @@ export const experience: ResumeEntry[] = [
       },
       {
         label: 'IT operations and Microsoft 365',
-        text: 'Administer Microsoft 365 tenants through Pax8, configure VPNs and firewall updates, resolve client support tickets and provision endpoints for new hires.',
+        text: 'Administer Microsoft 365 tenants through Pax8, configure VPNs and firewall updates and provision endpoints for new hires. Resolved **100+** IT support tickets in Zoho Desk in 2026, from Microsoft 365 mail and access to onboarding, offboarding, laptops, VPN and business apps such as QuickBooks, and reviewed and decided on requests to connect AI tools to Microsoft 365.',
       },
       {
         label: 'Reporting',
@@ -367,6 +375,74 @@ export const caseStudies: CaseStudy[] = [
     },
   },
   {
+    id: 'case-pdf-editor',
+    kind: 'Threat intel · Endpoint',
+    title: 'A PDF editor that was really an infostealer',
+    summary:
+      "A threat intel hash match on a client's laptop led to a publicly reported campaign that spread a trojanized PDF editor. I tied the alert to the public research and flagged the machine for isolation.",
+    tools: 'Elastic Security · Threat intel indicators · Public sandbox analysis',
+    writeup: {
+      id: 'writeup-case-pdf-editor',
+      period: 'Case study',
+      title: 'A PDF editor that was really an infostealer',
+      subtitle: 'Threat intel investigation',
+      meta: 'Client details removed',
+      description: 'How I connected a single hash match to a known malware campaign.',
+      sections: [
+        {
+          label: 'The alert',
+          text: "Elastic matched a file on a client's Windows laptop to a threat intel hash indicator. The file came from a signed software publisher, so the signature alone did not explain it.",
+        },
+        {
+          label: 'What I checked',
+          text: 'I traced the publisher and the hashes to public research. A national cyber security centre advisory and a sandbox analysis described a campaign that spread a trojanized PDF editor carrying an infostealer and backdoor, which in some cases also enrolled machines into residential proxy networks. The hashes on the laptop were among the publicly reported indicators.',
+        },
+        {
+          label: 'The response',
+          text: 'I notified the client that the laptop would be isolated, with the advisory and the sandbox analysis attached so they could see the evidence.',
+        },
+        {
+          label: 'The outcome',
+          text: 'Because the machine had likely been infected for some time, the team recommended replacing or re-imaging it, and the client chose to replace it.',
+        },
+      ],
+    },
+  },
+  {
+    id: 'case-remote-installer',
+    kind: 'Phishing response · Microsoft Defender',
+    title: 'A remote-access installer that never ran',
+    summary:
+      'A user clicked a document-sharing lure and downloaded a ZIP with a trojanized remote-access installer. I showed from the endpoint logs that it was stopped before it ran.',
+    tools: 'Microsoft Defender Antivirus · Endpoint process telemetry · Email analysis',
+    writeup: {
+      id: 'writeup-case-remote-installer',
+      period: 'Case study',
+      title: 'A remote-access installer that never ran',
+      subtitle: 'Phishing response',
+      meta: 'Client details removed',
+      description: 'How I confirmed that a phishing download was contained before it could do anything.',
+      sections: [
+        {
+          label: 'The report',
+          text: 'A user at a client received an email inviting them to review a project proposal through a document-sharing link. They clicked it and downloaded a ZIP archive.',
+        },
+        {
+          label: 'The file',
+          text: 'Inside the ZIP was a trojanized installer for a legitimate remote-access tool, a common way for attackers to get hands-on control of a machine. Microsoft Defender flagged it with a machine-learning trojan detection.',
+        },
+        {
+          label: 'What I checked',
+          text: 'I built a timeline from the antivirus event logs and endpoint process data. Defender had quarantined the file at download, before it ran, and there was no sign of execution, persistence or any follow-on activity.',
+        },
+        {
+          label: 'The outcome',
+          text: 'I wrote it up as an incident report with the timeline and the evidence. The client called it an awesome report.',
+        },
+      ],
+    },
+  },
+  {
     id: 'case-aspnet',
     kind: 'False positive · Elastic Defend',
     title: 'A malware alert that was really a compiler',
@@ -510,7 +586,7 @@ export const skills: SkillGroup[] = [
   {
     id: 'infra',
     label: 'Infrastructure and admin',
-    value: 'Microsoft 365 Defender and Admin via Pax8, Action1 and Datto RMM, SonicWall and WatchGuard firewall & VPN, RDP/SSH forensics, VMware ESXi, Windows and Linux',
+    value: 'Microsoft 365 Defender and Admin via Pax8, Action1 and Datto RMM, Zoho Desk, SonicWall and WatchGuard firewall & VPN, RDP/SSH forensics, VMware ESXi, Windows and Linux',
   },
   {
     id: 'data',
