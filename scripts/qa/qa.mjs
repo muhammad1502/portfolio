@@ -116,7 +116,7 @@ for (const colorScheme of ['light', 'dark']) {
     check(r.smallTargets.length === 0, `${tag}: all targets >= 24x24 (WCAG 2.5.8) ${JSON.stringify(r.smallTargets)}`);
     check(!r.statMisaligned, `${tag}: stat numbers aligned per row`);
     check(r.theme === colorScheme, `${tag}: theme follows system (${r.theme})`);
-    check(JSON.stringify(r.stats) === JSON.stringify(['1,210', '412', '3 weeks', '100+', '1,210', '95%+', '20%', '37', '9', '37', '18/18']), `${tag}: counters land on data values ${r.stats.join(' ')}`);
+    check(JSON.stringify(r.stats) === JSON.stringify(['1,210', '412', '3 weeks', '1,210', '100+', '95%+', '20%', '37', '9', '37', '18/18']), `${tag}: counters land on data values ${r.stats.join(' ')}`);
     check(r.navLinksVisible === width > 833 && r.menuBtnVisible === width <= 833, `${tag}: nav mode correct (links ${r.navLinksVisible}, menu ${r.menuBtnVisible})`);
     check(!r.navOverlap && r.navH === 44, `${tag}: nav 44px, no overlap (h=${r.navH})`);
     check(errors.length === 0, `${tag}: no console/network errors ${errors.join(' | ')}`);
@@ -493,8 +493,8 @@ for (const colorScheme of ['light', 'dark']) {
   // The first three case studies: exact titles and section counts (the step
   // flow is checked on its own below, so it is not counted as a section here).
   const EXPECTED_CASES = [
-    ['An admin login nobody expected', 4],
     ['A PDF editor that was really an infostealer', 4],
+    ['An admin login nobody expected', 4],
     ['A remote-access installer that never ran', 4],
   ];
   for (let i = 0; i < n; i++) {
@@ -630,7 +630,14 @@ for (const width of [320, 360, 390, 414, 600, 734, 735, 833, 834, 1024, 1068, 10
   if (width >= 1069) check(grids.every((g) => g.firstFull && g.sizes[0] === 1 && g.sizes.slice(1).every((n) => n === 2)), `${width}px: case studies and projects lead with one full-width card, then pairs ${JSON.stringify(grids)}`);
   // Featured: story and numbers side by side on wide screens, stacked below.
   const fl = await page.evaluate(() => { const c = document.querySelector('#featured .featured-card'); const t = c.querySelector('.card-title').getBoundingClientRect(); const s = c.querySelector('.stats').getBoundingClientRect(); const b = c.querySelector('.button').getBoundingClientRect(); return { side: s.left >= t.right, below: s.top >= t.bottom, btn: Math.round(b.width), btnInCard: b.left >= c.getBoundingClientRect().left }; });
-  check((width >= 1069 ? fl.side : fl.below) && fl.btnInCard, `${width}px: featured numbers sit ${width >= 1069 ? 'beside' : 'below'} the story ${JSON.stringify(fl)}`);
+  check((width >= 735 ? fl.side : fl.below) && fl.btnInCard && fl.btn === 188, `${width}px: featured numbers sit ${width >= 735 ? 'beside' : 'below'} the story, standard button ${JSON.stringify(fl)}`);
+  // Contact: one row of three on large screens, email full width over a pair on tablets.
+  const ct = await page.evaluate(() => { const r = [...document.querySelectorAll('#contact .contact-grid > li')].map((li) => li.getBoundingClientRect()); const g = document.querySelector('#contact .contact-grid').getBoundingClientRect(); return { rows: new Set(r.map((x) => Math.round(x.top))).size, emailFull: Math.abs(r[0].width - g.width) < 2 }; });
+  const wantRows = width >= 1069 ? 1 : width >= 735 ? 2 : 3;
+  check(ct.rows === wantRows && (width >= 1069 ? !ct.emailFull : ct.emailFull), `${width}px: contact cards in ${wantRows} row(s) ${JSON.stringify(ct)}`);
+  // whoami: the caret stays on the same line as the last phrase.
+  const wh = await page.evaluate(() => { const tails = [...document.querySelectorAll('.whoami-tail')]; const c = document.querySelector('.whoami-caret').getBoundingClientRect(); const last = tails.at(-1).getBoundingClientRect(); return { tailsOneLine: tails.every((t) => t.getClientRects().length === 1), caretWithLast: Math.abs(c.top + c.height / 2 - (last.top + last.height / 2)) < 6 }; });
+  check(wh.tailsOneLine && wh.caretWithLast, `${width}px: whoami breaks only between phrases and the caret stays with the last one ${JSON.stringify(wh)}`);
   check(errors.length === 0, `${width}px flows: no errors ${errors.join('|')}`);
   await ctx.close();
 }
@@ -797,7 +804,7 @@ for (const width of [1440, 390]) {
 {
   const { ctx, page } = await open({ reducedMotion: 'reduce' });
   const stats = await page.evaluate(() => [...document.querySelectorAll('.stat-value > span[aria-hidden="true"]:not(.stat-value-ghost)')].map((s) => s.textContent).join(' '));
-  check(stats === '1,210 412 3 weeks 100+ 1,210 95%+ 20% 37 9 37 18/18', 'reduced motion: counters show final values immediately');
+  check(stats === '1,210 412 3 weeks 1,210 100+ 95%+ 20% 37 9 37 18/18', 'reduced motion: counters show final values immediately');
   await ctx.close();
 }
 
@@ -852,7 +859,7 @@ for (const colorScheme of ['light', 'dark']) for (const width of [1440, 390]) {
   check(vm.length === 0, `axe modal ${colorScheme} ${width}: ${vm.join(' || ') || 'clean'}`);
   // and a write-up with a step flow (6 steps, the longest)
   await page.keyboard.press('Escape'); await page.waitForTimeout(300);
-  await page.locator('#cases .project-card').first().locator('.button').click(); await page.waitForTimeout(300);
+  await page.locator('#cases .project-card').nth(1).locator('.button').click(); await page.waitForTimeout(300);
   const vf = await page.evaluate(async () => (await axe.run(document.querySelector('dialog.modal'), { runOnly: ['wcag2a', 'wcag2aa', 'wcag21aa', 'wcag22aa', 'best-practice'] })).violations.map((x) => `${x.id}: ${x.nodes.map((n) => n.target.join(' ')).join(', ')}`));
   check(vf.length === 0, `axe write-up with step flow ${colorScheme} ${width}: ${vf.join(' || ') || 'clean'}`);
   await ctx.close();

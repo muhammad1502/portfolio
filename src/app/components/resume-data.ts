@@ -109,7 +109,7 @@ export const profile = {
   portfolioHref: 'https://mabddullah.vercel.app',
   // Third-person summary for the downloadable CV. Every claim is backed below.
   cvSummary:
-    'Security operations analyst with two years of SOC, incident response and IT operations work for North American enterprise clients. Investigates 100+ alerts a week in Elastic SIEM and Microsoft 365 Defender, supported the response to an active, threat actor-led ransomware attack, and built a Python auto-triage pipeline that closed 1,210 alerts with verified evidence in its first three weeks. Also designs and builds accessible websites using AI-assisted development.',
+    'Security operations analyst with two years of SOC, incident response and IT operations work for North American enterprise clients. Built a Python auto-triage pipeline that closed 1,210 alerts with verified evidence in its first three weeks, investigates 100+ alerts a week in Elastic SIEM and Microsoft 365 Defender, and supported the response to an active, threat actor-led ransomware attack. Also designs and builds accessible websites using AI-assisted development.',
   site: 'linkedin.com/in/mabddullah',
   siteHref: 'https://www.linkedin.com/in/mabddullah',
   about: [
@@ -138,16 +138,16 @@ export const experience: ResumeEntry[] = [
       'SOC analyst for a Canadian cybersecurity firm. I handle threat detection, incident response and IT operations for **70+** North American client organizations across **150+** monitored environments.',
     sections: [
       {
+        label: 'Triage automation',
+        text: 'Built a Python auto-triage pipeline for our alert queue using AI-assisted development. Each alert is matched against narrowly scoped rules that confirm the evidence in Elastic with ES|QL before closing it with a written reason, and anything it cannot clear goes to Slack for an analyst. In its first three weeks it closed **1,210** alerts and escalated **412** for review.',
+      },
+      {
         label: 'Incident response',
         text: 'Supported the response to an active, **threat actor-led** ransomware attack by isolating compromised domain controllers and ESXi hosts before large-scale encryption. Across other incidents I have isolated or confirmed the isolation of about **30** hosts.',
       },
       {
         label: 'Threat hunting and triage',
         text: 'Investigate **100+** alerts a week in Elastic SIEM and classify phishing in Perception Point with **95%+** accuracy. Findings have ranged from compromised VPN credentials to unauthorized RDP lateral movement. I have written **2,200+** investigation notes on more than 1,900 tickets.',
-      },
-      {
-        label: 'Triage automation',
-        text: 'Built a Python auto-triage pipeline for our alert queue using AI-assisted development. Each alert is matched against narrowly scoped rules that confirm the evidence in Elastic with ES|QL before closing it with a written reason, and anything it cannot clear goes to Slack for an analyst. In its first three weeks it closed **1,210** alerts and escalated **412** for review.',
       },
       {
         label: 'Investigations',
@@ -175,8 +175,8 @@ export const experience: ResumeEntry[] = [
       },
     ],
     stats: [
-      { value: '100+', label: 'alerts investigated each week in Elastic SIEM' },
       { value: '1,210', label: 'alerts auto-closed with verified evidence in three weeks' },
+      { value: '100+', label: 'alerts investigated each week in Elastic SIEM' },
       { value: '95%+', label: 'phishing classification accuracy' },
       { value: '20%', label: 'fewer false positives after rule tuning' },
     ],
@@ -374,6 +374,49 @@ export const featured: FeaturedWork = {
 // Real Ninpo investigations, anonymized: no client names, hostnames, users or IPs.
 export const caseStudies: CaseStudy[] = [
   {
+    id: 'case-pdf-editor',
+    kind: 'Threat intel · Endpoint',
+    title: 'A PDF editor that was really an infostealer',
+    summary:
+      "A threat intel hash match on a client's laptop led to a publicly reported campaign that spread a trojanized PDF editor. I tied the alert to the public research and flagged the machine for isolation.",
+    tools: 'Elastic Security · Threat intel indicators · Public sandbox analysis',
+    writeup: {
+      id: 'writeup-case-pdf-editor',
+      period: 'Case study',
+      title: 'A PDF editor that was really an infostealer',
+      subtitle: 'Threat intel investigation',
+      description: 'How I connected a single hash match to a known malware campaign.',
+      flow: {
+        title: 'How it unfolded',
+        steps: [
+          'Threat intel hash match on a laptop',
+          'Publisher and hashes traced to public research',
+          'Matched a known infostealer campaign',
+          'Laptop flagged for isolation',
+          'Client replaced the machine',
+        ],
+      },
+      sections: [
+        {
+          label: 'The alert',
+          text: "Elastic matched a file on a client's Windows laptop to a threat intel hash indicator. The file came from a signed software publisher, so the signature alone did not explain it.",
+        },
+        {
+          label: 'What I checked',
+          text: 'I traced the publisher and the hashes to public research. A national cyber security centre advisory and a sandbox analysis described a campaign that spread a trojanized PDF editor carrying an infostealer and backdoor, which in some cases also enrolled machines into residential proxy networks. The hashes on the laptop were among the publicly reported indicators.',
+        },
+        {
+          label: 'The response',
+          text: 'I notified the client that the laptop would be isolated, with the advisory and the sandbox analysis attached so they could see the evidence.',
+        },
+        {
+          label: 'The outcome',
+          text: 'Because the machine had likely been infected for some time, the team recommended replacing or re-imaging it, and the client chose to replace it.',
+        },
+      ],
+    },
+  },
+  {
     id: 'case-wp-login',
     kind: 'Account investigation · WordPress',
     title: 'An admin login nobody expected',
@@ -413,49 +456,6 @@ export const caseStudies: CaseStudy[] = [
         {
           label: 'The outcome',
           text: "The client confirmed it was a former contractor's old account. The account has since been removed, and no malicious changes were made.",
-        },
-      ],
-    },
-  },
-  {
-    id: 'case-pdf-editor',
-    kind: 'Threat intel · Endpoint',
-    title: 'A PDF editor that was really an infostealer',
-    summary:
-      "A threat intel hash match on a client's laptop led to a publicly reported campaign that spread a trojanized PDF editor. I tied the alert to the public research and flagged the machine for isolation.",
-    tools: 'Elastic Security · Threat intel indicators · Public sandbox analysis',
-    writeup: {
-      id: 'writeup-case-pdf-editor',
-      period: 'Case study',
-      title: 'A PDF editor that was really an infostealer',
-      subtitle: 'Threat intel investigation',
-      description: 'How I connected a single hash match to a known malware campaign.',
-      flow: {
-        title: 'How it unfolded',
-        steps: [
-          'Threat intel hash match on a laptop',
-          'Publisher and hashes traced to public research',
-          'Matched a known infostealer campaign',
-          'Laptop flagged for isolation',
-          'Client replaced the machine',
-        ],
-      },
-      sections: [
-        {
-          label: 'The alert',
-          text: "Elastic matched a file on a client's Windows laptop to a threat intel hash indicator. The file came from a signed software publisher, so the signature alone did not explain it.",
-        },
-        {
-          label: 'What I checked',
-          text: 'I traced the publisher and the hashes to public research. A national cyber security centre advisory and a sandbox analysis described a campaign that spread a trojanized PDF editor carrying an infostealer and backdoor, which in some cases also enrolled machines into residential proxy networks. The hashes on the laptop were among the publicly reported indicators.',
-        },
-        {
-          label: 'The response',
-          text: 'I notified the client that the laptop would be isolated, with the advisory and the sandbox analysis attached so they could see the evidence.',
-        },
-        {
-          label: 'The outcome',
-          text: 'Because the machine had likely been infected for some time, the team recommended replacing or re-imaging it, and the client chose to replace it.',
         },
       ],
     },

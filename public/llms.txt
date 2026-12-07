@@ -7,12 +7,15 @@
 - LinkedIn: https://www.linkedin.com/in/mabddullah
 - GitHub: https://github.com/muhammad1502
 
+## Featured
+- Closing routine alerts only with proof (automation, Python and Elastic): a Python pipeline that checks each routine alert against the evidence in Elastic before closing it with a written reason, and hands everything else to an analyst. In its first three weeks it closed 1,210 alerts with verified evidence and escalated 412 for analyst review. Every rule is scoped to one client and one exact behavior, and high-risk alerts always go to a person.
+
 ## Current role: Security Operations Analyst, Ninpo Inc. (Oct 2024 to present, Ottawa, Canada, remote)
 SOC analyst for a Canadian cybersecurity firm, handling threat detection, incident response and IT operations for 70+ North American client organizations across 150+ monitored environments.
 
+- Triage automation: Built a Python auto-triage pipeline (AI-assisted development) that matches each alert against narrowly scoped rules, confirms the evidence in Elastic with ES|QL before closing it with a written reason, and sends anything it cannot clear to Slack for an analyst. In its first three weeks it closed 1,210 alerts and escalated 412 for review.
 - Incident response: Supported the response to an active, threat actor-led ransomware attack by isolating compromised domain controllers and ESXi hosts before large-scale encryption. Across other incidents, isolated or confirmed the isolation of about 30 hosts.
 - Threat hunting and triage: Investigates 100+ alerts a week in Elastic SIEM and classifies phishing in Perception Point with 95%+ accuracy. Findings have ranged from compromised VPN credentials to unauthorized RDP lateral movement. Has written 2,200+ investigation notes on more than 1,900 tickets.
-- Triage automation: Built a Python auto-triage pipeline (AI-assisted development) that matches each alert against narrowly scoped rules, confirms the evidence in Elastic with ES|QL before closing it with a written reason, and sends anything it cannot clear to Slack for an analyst. In its first three weeks it closed 1,210 alerts and escalated 412 for review.
 - Investigations: Flagged sign-ins from an anonymous hosting network and had the account locked as a precaution; the follow-up showed a stolen session token replay blocked by Conditional Access. Helped trace unauthorized online distribution of a client's films across search engines, torrent sites and dark web search engines.
 - Email security: Added every user to the email-security VIP list across 10 client tenants so impersonation protection covers the whole company.
 - Detection engineering: Tuned SIEM detection rules with engineering, cutting false positives by 20% using baseline behavior analysis and log correlation.
@@ -24,12 +27,9 @@ SOC analyst for a Canadian cybersecurity firm, handling threat detection, incide
 - Product Growth & Strategy, AfterDesk (independent product, Jul 2026 to Aug 2026, remote): Built the product and growth groundwork for an after-sales case manager for small online sellers, including the case workflow, a public site with pilot pricing and a demo, and 37 linked product, architecture, security, API and ethics notes.
 - Product Growth Auditor, FitSmart AI (project contribution, Jul 2026, remote): Evidence-based UX and growth review of an AI fitness and nutrition app across nine product areas, with a remediation plan; covered 37 audited icon controls with 18/18 Worker tests passing.
 
-## Featured
-- Closing routine alerts only with proof (automation, Python and Elastic): a Python pipeline that checks each routine alert against the evidence in Elastic before closing it with a written reason, and hands everything else to an analyst. In its first three weeks it closed 1,210 alerts with verified evidence and escalated 412 for analyst review. Every rule is scoped to one client and one exact behavior, and high-risk alerts always go to a person.
-
 ## Case studies (anonymized Ninpo work)
-- An admin login nobody expected: an unexpected WordPress administrator sign-in from a hosting provider abroad, checked against sign-in history, failed attempts and Microsoft 365 travel activity before escalating to the client; it was a former contractor's old account, since removed.
 - A PDF editor that was really an infostealer: a threat intel hash match traced to a publicly reported campaign spreading a trojanized PDF editor; the laptop was flagged for isolation and the client replaced it.
+- An admin login nobody expected: an unexpected WordPress administrator sign-in from a hosting provider abroad, checked against sign-in history, failed attempts and Microsoft 365 travel activity before escalating to the client; it was a former contractor's old account, since removed.
 - A remote-access installer that never ran: a phishing download carrying a trojanized remote-access installer, shown from endpoint logs to have been quarantined before execution.
 - A malware alert that was really a compiler: a machine-learning malware alert on an IIS web server traced to ASP.NET dynamic compilation.
 - Bank security codes that "never arrived": "missing" emails traced to deletion after delivery using Message Trace and mailbox audit logs.
