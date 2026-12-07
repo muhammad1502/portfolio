@@ -314,7 +314,7 @@ export const caseStudies: CaseStudy[] = [
       period: 'Case study',
       title: 'Closing routine alerts only with proof',
       subtitle: 'SOC automation',
-      meta: 'Internal tooling, client details removed',
+      meta: 'Internal tooling',
       description: 'How I automated routine alert triage without letting the automation guess.',
       sections: [
         {
@@ -352,7 +352,6 @@ export const caseStudies: CaseStudy[] = [
       period: 'Case study',
       title: 'An admin login nobody expected',
       subtitle: 'Account investigation',
-      meta: 'Client details removed',
       description: "How I checked an unexpected administrator sign-in to a client's WordPress site.",
       sections: [
         {
@@ -386,7 +385,6 @@ export const caseStudies: CaseStudy[] = [
       period: 'Case study',
       title: 'A PDF editor that was really an infostealer',
       subtitle: 'Threat intel investigation',
-      meta: 'Client details removed',
       description: 'How I connected a single hash match to a known malware campaign.',
       sections: [
         {
@@ -420,7 +418,6 @@ export const caseStudies: CaseStudy[] = [
       period: 'Case study',
       title: 'A remote-access installer that never ran',
       subtitle: 'Phishing response',
-      meta: 'Client details removed',
       description: 'How I confirmed that a phishing download was contained before it could do anything.',
       sections: [
         {
@@ -454,7 +451,6 @@ export const caseStudies: CaseStudy[] = [
       period: 'Case study',
       title: 'A malware alert that was really a compiler',
       subtitle: 'False positive investigation',
-      meta: 'Client details removed',
       description: 'How I worked out that a machine-learning malware alert on an IIS web server was normal ASP.NET behavior.',
       sections: [
         {
@@ -488,7 +484,6 @@ export const caseStudies: CaseStudy[] = [
       period: 'Case study',
       title: 'Bank security codes that "never arrived"',
       subtitle: 'Email investigation',
-      meta: 'Client details removed',
       description: 'How I traced "missing" emails to activity that happened after they were delivered.',
       sections: [
         {
@@ -522,7 +517,6 @@ export const caseStudies: CaseStudy[] = [
       period: 'Case study',
       title: 'Unpacking a malicious USB drive',
       subtitle: 'Malware analysis',
-      meta: 'Client details removed',
       description: 'How I examined a suspicious USB drive safely and recovered its payload.',
       sections: [
         {
@@ -552,7 +546,6 @@ export const caseStudies: CaseStudy[] = [
       period: 'Case study',
       title: 'A phishing link that asked for a device code',
       subtitle: 'Phishing analysis',
-      meta: 'Client details removed',
       description: 'How I worked out what a suspicious link really did, then checked whether it had worked.',
       sections: [
         {

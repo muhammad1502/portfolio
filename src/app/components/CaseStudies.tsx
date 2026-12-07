@@ -11,7 +11,7 @@ export function CaseStudies({ onOpen }: { onOpen: (entry: ResumeEntry) => void }
           Case studies
         </h2>
         <p className="section-intro" data-settle="">
-          Real investigations from my SOC work, with client details removed.
+          Real investigations from my SOC work, anonymized.
         </p>
         <div className="card-grid">
           {caseStudies.map((c) => (
