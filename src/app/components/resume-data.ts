@@ -91,12 +91,12 @@ export const profile = {
   portfolioHref: 'https://mabddullah.vercel.app',
   // Third-person summary for the downloadable CV. Every claim is backed below.
   cvSummary:
-    'Security operations analyst with two years of SOC, incident response and IT operations work for North American enterprise clients. Investigates 100+ alerts a week in Elastic SIEM and Microsoft 365 Defender and supported the response to an active, threat actor-led ransomware attack. Also designs and builds accessible websites using AI-assisted development.',
+    'Security operations analyst with two years of SOC, incident response and IT operations work for North American enterprise clients. Investigates 100+ alerts a week in Elastic SIEM and Microsoft 365 Defender, supported the response to an active, threat actor-led ransomware attack, and built a Python auto-triage pipeline that closed 1,210 alerts with verified evidence in its first three weeks. Also designs and builds accessible websites using AI-assisted development.',
   site: 'linkedin.com/in/mabddullah',
   siteHref: 'https://www.linkedin.com/in/mabddullah',
   about: [
     "I'm a security operations analyst at Ninpo Inc., working remotely in the SOC for North American enterprise clients. For the past **two years** I've triaged alerts, hunted threats and helped contain incidents, including an **active, threat actor-led ransomware attack**, where I helped isolate compromised domain controllers and ESXi hosts before large-scale encryption.",
-    "Each week I investigate **100+ alerts** in Elastic SIEM and Microsoft 365 Defender, and I use Python and Pandas to automate log analysis so triage stays fast. I also keep Canadian client environments running: Microsoft 365 tenant administration, firewall and VPN configuration, and endpoint provisioning.",
+    "Each week I investigate **100+ alerts** in Elastic SIEM and Microsoft 365 Defender across **150+** monitored client environments. I also built a Python pipeline that checks routine alerts against the evidence in Elastic and closes them with a written reason, so analysts spend their time on the ones that matter. Alongside the SOC work I keep Canadian client environments running: Microsoft 365 tenant administration, firewall and VPN configuration, and endpoint provisioning.",
     'I also design and build websites. I use AI coding tools for the build and put my own time into layout, accessibility and user experience. This site is one example.',
   ],
 };
@@ -117,7 +117,7 @@ export const experience: ResumeEntry[] = [
     href: 'https://ninpo.com',
     meta: 'Ottawa, Canada · Remote',
     description:
-      'SOC analyst for a Canadian cybersecurity firm. I handle threat detection, incident response and IT operations across several North American enterprise client environments.',
+      'SOC analyst for a Canadian cybersecurity firm. I handle threat detection, incident response and IT operations for **70+** North American client organizations across **150+** monitored environments.',
     sections: [
       {
         label: 'Incident response',
@@ -126,6 +126,10 @@ export const experience: ResumeEntry[] = [
       {
         label: 'Threat hunting and triage',
         text: 'Investigate **100+** alerts a week in Elastic SIEM and classify phishing in Perception Point with **95%+** accuracy. Findings have ranged from compromised VPN credentials to unauthorized RDP lateral movement.',
+      },
+      {
+        label: 'Triage automation',
+        text: 'Built a Python auto-triage pipeline for our alert queue using AI-assisted development. Each alert is matched against narrowly scoped rules that confirm the evidence in Elastic with ES|QL before closing it with a written reason, and anything it cannot clear goes to Slack for an analyst. In its first three weeks it closed **1,210** alerts and escalated **412** for review.',
       },
       {
         label: 'Detection engineering',
@@ -146,6 +150,7 @@ export const experience: ResumeEntry[] = [
     ],
     stats: [
       { value: '100+', label: 'alerts investigated each week in Elastic SIEM' },
+      { value: '1,210', label: 'alerts auto-closed with verified evidence in three weeks' },
       { value: '95%+', label: 'phishing classification accuracy' },
       { value: '20%', label: 'fewer false positives after rule tuning' },
       { value: '100%', label: 'EDR telemetry coverage' },
@@ -291,6 +296,78 @@ export const projects: Project[] = [
 // Real Ninpo investigations, anonymized: no client names, hostnames, users or IPs.
 export const caseStudies: CaseStudy[] = [
   {
+    id: 'case-autotriage',
+    kind: 'Automation · Python and Elastic',
+    title: 'Closing routine alerts only with proof',
+    summary:
+      'Many alerts in our queue were routine but still needed an analyst to open, check and close them. I built a pipeline that does that check against the evidence, and hands everything else to a person.',
+    tools: 'Python · Elastic ES|QL · GitLab API · Slack · VirusTotal API',
+    writeup: {
+      id: 'writeup-case-autotriage',
+      period: 'Case study',
+      title: 'Closing routine alerts only with proof',
+      subtitle: 'SOC automation',
+      meta: 'Internal tooling, client details removed',
+      description: 'How I automated routine alert triage without letting the automation guess.',
+      sections: [
+        {
+          label: 'The problem',
+          text: 'Our SOC works every alert as a GitLab issue. A large share were routine: signed software updaters, RMM and Group Policy scripts, a user signing in from their own phone. Each one still needed an analyst to open it, check the evidence and write a closing reason.',
+        },
+        {
+          label: 'The approach',
+          text: 'I built a Python job that reads the queue every five minutes during my shift. It never trusts the alert text on its own. For each candidate rule it queries Elastic with ES|QL to confirm the evidence: the code-signing publisher, the full process tree back to the script or service that started it, or whether a sign-in matches the user and network the client normally sees.',
+        },
+        {
+          label: 'Guardrails',
+          text: 'Every rule is scoped to one client and one exact behavior, so a pattern that is normal for one environment is never trusted in another. High-risk alert types, such as malware prevention and memory dump alerts, always go to a person. Anything the pipeline cannot clear is posted to a Slack channel with a direct link, so nothing waits unseen.',
+        },
+        {
+          label: 'How it grows',
+          text: 'When a flagged alert is confirmed benign after investigation, that pattern becomes a new scoped rule, tested against the real alert the same day. Indicators can be enriched with VirusTotal lookups, but a reputation score never closes an alert on its own.',
+        },
+        {
+          label: 'The outcome',
+          text: 'In its first three weeks the pipeline closed **1,210** alerts, each with a written reason backed by Elastic data, and escalated **412** for analyst review.',
+        },
+      ],
+    },
+  },
+  {
+    id: 'case-wp-login',
+    kind: 'Account investigation · WordPress',
+    title: 'An admin login nobody expected',
+    summary:
+      "A security plugin reported a successful administrator sign-in to a client's website from a hosting provider abroad. I ruled out the normal explanations before asking the client.",
+    tools: 'Wordfence · Elastic · Microsoft 365 sign-in logs',
+    writeup: {
+      id: 'writeup-case-wp-login',
+      period: 'Case study',
+      title: 'An admin login nobody expected',
+      subtitle: 'Account investigation',
+      meta: 'Client details removed',
+      description: "How I checked an unexpected administrator sign-in to a client's WordPress site.",
+      sections: [
+        {
+          label: 'The alert',
+          text: 'Wordfence reported a successful sign-in to a WordPress administrator account from an IP address at a hosting provider in Europe, far from where the client works.',
+        },
+        {
+          label: 'What I checked',
+          text: "I compared it with the site's sign-in history: earlier administrator sign-ins had all used a different, named account, so this account and location were new. There were no failed attempts or lockouts beforehand, which ruled out password guessing as the route in. I also checked the client's Microsoft 365 sign-ins for any activity from that country, in case someone was traveling. There was none.",
+        },
+        {
+          label: 'Escalation',
+          text: 'With no benign explanation in the data, I asked the client to confirm whether the sign-in was expected.',
+        },
+        {
+          label: 'The outcome',
+          text: "The client confirmed it was a former contractor's old account. The account has since been removed, and no malicious changes were made.",
+        },
+      ],
+    },
+  },
+  {
     id: 'case-aspnet',
     kind: 'False positive · Elastic Defend',
     title: 'A malware alert that was really a compiler',
@@ -424,7 +501,7 @@ export const skills: SkillGroup[] = [
   {
     id: 'secops',
     label: 'Security operations',
-    value: 'Elastic Security (SIEM), Incident response, Alert triage, Phishing analysis with Perception Point, IOC hunting, OSINT',
+    value: 'Elastic Security (SIEM and EDR), Incident response, Alert triage and triage automation, Phishing analysis with Perception Point, Dark web and leaked credential monitoring with NordStellar, IOC hunting, OSINT',
   },
   {
     id: 'detection',
@@ -434,12 +511,12 @@ export const skills: SkillGroup[] = [
   {
     id: 'infra',
     label: 'Infrastructure and admin',
-    value: 'Microsoft 365 Defender and Admin via Pax8, SonicWall and WatchGuard firewall & VPN, RDP/SSH forensics, VMware ESXi, Windows and Linux',
+    value: 'Microsoft 365 Defender and Admin via Pax8, Action1 and Datto RMM, SonicWall and WatchGuard firewall & VPN, RDP/SSH forensics, VMware ESXi, Windows and Linux',
   },
   {
     id: 'data',
     label: 'Data and programming',
-    value: 'Python (Pandas, NumPy, OOP), Bash scripting, SQL, Regex, Jupyter, Matplotlib',
+    value: 'Python (Pandas, NumPy, OOP), Elastic ES|QL and KQL, REST APIs (GitLab, Slack, VirusTotal), Bash scripting, SQL, Regex, Jupyter, Matplotlib',
   },
   {
     id: 'web',
