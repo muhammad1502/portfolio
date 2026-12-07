@@ -128,6 +128,11 @@ Requires **Node 20.19+ or 22.12+** (what Vite 8 needs; pinned via `engines` in `
 - Light/dark tokens live on `:root` / `:root[data-theme='dark']` in `site.css`.
   The choice is stored in `localStorage` (`theme-mode`) and otherwise follows the
   OS `prefers-color-scheme`.
+- Two accents: blue (`--link`, `--btn-bg`, `--focus`, `--accent`) is for
+  everything interactive; teal `--highlight` (`#007769` light, `#2dd4bf` dark)
+  is only for non-interactive data and category highlights: stat values, bold
+  metric emphasis in body copy and the small kicker labels above card and modal
+  titles. Never put `--highlight` on anything clickable.
 - An inline script in `index.html` sets `data-theme` and the background **before
   React mounts**, so dark-mode users never see a light flash (FOUC).
 - All content renders immediately (no fade-in or scroll-reveal). Motion only
