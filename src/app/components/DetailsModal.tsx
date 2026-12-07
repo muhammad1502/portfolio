@@ -1,9 +1,10 @@
-import { useEffect, useRef, useState } from 'react';
+import { Fragment, useEffect, useRef, useState } from 'react';
 import { X } from 'lucide-react';
 import type { ResumeEntry } from './resume-data';
 import { renderMetrics } from '../lib/metrics';
 import { haptic, prefersReducedMotion } from '../lib/motion';
 import { linkIcon, linkLabel } from './links';
+import { Flow } from './Flow';
 
 interface DetailsModalProps {
   entry: ResumeEntry | null;
@@ -153,11 +154,14 @@ export function DetailsModal({ entry, onClose }: DetailsModalProps) {
 
             {entry.sections && (
               <div className="modal-sections">
-                {entry.sections.map((s) => (
-                  <section className="modal-section" key={s.label}>
-                    <h3 className="modal-section-title">{s.label}</h3>
-                    <p className="modal-section-text">{renderMetrics(s.text)}</p>
-                  </section>
+                {entry.sections.map((s, i) => (
+                  <Fragment key={s.label}>
+                    <section className="modal-section">
+                      <h3 className="modal-section-title">{s.label}</h3>
+                      <p className="modal-section-text">{renderMetrics(s.text)}</p>
+                    </section>
+                    {i === 0 && entry.flow && <Flow flow={entry.flow} />}
+                  </Fragment>
                 ))}
               </div>
             )}

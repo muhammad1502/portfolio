@@ -1,6 +1,7 @@
 // Single source for in-page navigation, used by the global nav and the footer.
 export const sections = [
   { id: 'about', label: 'About' },
+  { id: 'featured', label: 'Featured' },
   { id: 'experience', label: 'Experience' },
   { id: 'cases', label: 'Case studies' },
   { id: 'projects', label: 'Projects' },

@@ -24,8 +24,10 @@ SOC analyst for a Canadian cybersecurity firm, handling threat detection, incide
 - Product Growth & Strategy, AfterDesk (independent product, Jul 2026 to Aug 2026, remote): Built the product and growth groundwork for an after-sales case manager for small online sellers, including the case workflow, a public site with pilot pricing and a demo, and 37 linked product, architecture, security, API and ethics notes.
 - Product Growth Auditor, FitSmart AI (project contribution, Jul 2026, remote): Evidence-based UX and growth review of an AI fitness and nutrition app across nine product areas, with a remediation plan; covered 37 audited icon controls with 18/18 Worker tests passing.
 
+## Featured
+- Closing routine alerts only with proof (automation, Python and Elastic): a Python pipeline that checks each routine alert against the evidence in Elastic before closing it with a written reason, and hands everything else to an analyst. In its first three weeks it closed 1,210 alerts with verified evidence and escalated 412 for analyst review. Every rule is scoped to one client and one exact behavior, and high-risk alerts always go to a person.
+
 ## Case studies (anonymized Ninpo work)
-- Closing routine alerts only with proof: a Python pipeline that verifies routine alerts against Elastic evidence (code signer, process tree, sign-in baseline) before closing them, with high-risk alert types always left to a person.
 - An admin login nobody expected: an unexpected WordPress administrator sign-in from a hosting provider abroad, checked against sign-in history, failed attempts and Microsoft 365 travel activity before escalating to the client; it was a former contractor's old account, since removed.
 - A PDF editor that was really an infostealer: a threat intel hash match traced to a publicly reported campaign spreading a trojanized PDF editor; the laptop was flagged for isolation and the client replaced it.
 - A remote-access installer that never ran: a phishing download carrying a trojanized remote-access installer, shown from endpoint logs to have been quarantined before execution.

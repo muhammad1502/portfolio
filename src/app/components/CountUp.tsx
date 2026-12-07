@@ -6,14 +6,18 @@ const DURATION_MS = 1400;
 
 /**
  * Counts the leading number of `value` up from 0 when it scrolls into view
- * ("100+" -> 0…100 then "+", "18/18" -> 0…18 then "/18"). The final value is
+ * ("100+" -> 0…100 then "+", "18/18" -> 0…18 then "/18",
+ * "1,210" -> 0…1,210 keeping the separator). The final value is
  * always in the DOM as an invisible "ghost" that reserves the width (no layout
  * jitter) and a visually-hidden copy is what screen readers get.
  */
 export function CountUp({ value }: { value: string }) {
-  const match = /^(\d+)(.*)$/.exec(value);
-  const target = match ? Number(match[1]) : null;
+  // A leading number, with or without thousands separators ("1,210").
+  const match = /^(\d{1,3}(?:,\d{3})+|\d+)(.*)$/.exec(value);
+  const target = match ? Number(match[1].replace(/,/g, '')) : null;
   const suffix = match ? match[2] : '';
+  const grouped = match ? match[1].includes(',') : false;
+  const format = (n: number) => (grouped ? n.toLocaleString('en-US') : String(n));
 
   const ref = useRef<HTMLSpanElement>(null);
   // Starts at the final value (what the pre-rendered HTML shows), then resets
@@ -81,7 +85,7 @@ export function CountUp({ value }: { value: string }) {
       <span className="stat-value-ghost" aria-hidden="true">
         {value}
       </span>
-      <span aria-hidden="true">{target === null ? value : `${current}${suffix}`}</span>
+      <span aria-hidden="true">{target === null || current === null ? value : `${format(current)}${suffix}`}</span>
     </span>
   );
 }

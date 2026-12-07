@@ -423,6 +423,7 @@ main:focus {
   align-items: center;
   height: 44px;
   padding: 0 8px;
+  white-space: nowrap;
   color: var(--nav-link);
   font-size: 12px;
   line-height: 1;
@@ -433,6 +434,17 @@ main:focus {
 .globalnav-link:hover {
   color: var(--nav-link-hover);
   text-decoration: none;
+}
+
+/* Medium widths: eight section links need slightly tighter spacing to fit on one line. */
+@media (max-width: 1068px) {
+  .globalnav-list {
+    margin-inline-start: 16px;
+  }
+
+  .globalnav-link {
+    padding: 0 6px;
+  }
 }
 
 .globalnav-actions {
@@ -866,6 +878,21 @@ main:focus {
 
 /* projects: buttons sit on the card's bottom edge so a row of cards lines up */
 
+/* Featured: the guardrails sit under the numbers, set apart by a hairline. */
+.featured-card .button-group {
+  margin-top: 28px;
+}
+
+.featured-guardrails {
+  max-width: 760px;
+  margin-top: 28px;
+  padding-top: 20px;
+  border-top: 1px solid var(--divider);
+  color: var(--text-2);
+  font-size: 17px;
+  text-wrap: pretty;
+}
+
 .project-card {
   display: flex;
   flex-direction: column;
@@ -1113,6 +1140,132 @@ main:focus {
   margin-top: 40px;
 }
 
+/*
+ * Write-up step flow: numbered cards in rows on wide screens (Flow.tsx sets
+ * data-columns so rows stay full), a single column on phones. Connectors sit
+ * in the gaps; the last card in each row has none, so nothing points at an
+ * empty space.
+ */
+.flow {
+  --flow-gap: 24px;
+  --flow-dot: 28px;
+  --flow-pad: 16px;
+  display: grid;
+  grid-template-columns: repeat(var(--flow-columns, 3), minmax(0, 1fr));
+  gap: 16px var(--flow-gap);
+  margin-top: 16px;
+  list-style: none;
+}
+
+.flow[data-columns='4'] {
+  --flow-columns: 4;
+}
+
+.flow-step {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: var(--flow-pad);
+  border-radius: 12px;
+  background: var(--bg-alt);
+}
+
+.flow-number {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--flow-dot);
+  height: var(--flow-dot);
+  border: 1.5px solid var(--highlight);
+  border-radius: 50%;
+  color: var(--highlight);
+  font-size: 14px;
+  line-height: 1;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.flow-text {
+  color: var(--text);
+  font-size: 14px;
+  line-height: 1.4285914286;
+  letter-spacing: -0.016em;
+  text-wrap: pretty;
+}
+
+/* Connector: a short rule across the gap, level with the step number. */
+.flow-step::after {
+  content: '';
+  position: absolute;
+  top: calc(var(--flow-pad) + var(--flow-dot) / 2 - 1px);
+  left: 100%;
+  width: var(--flow-gap);
+  height: 2px;
+  background: var(--divider);
+}
+
+.flow-step:last-child::after,
+.flow[data-columns='3'] .flow-step:nth-child(3n)::after,
+.flow[data-columns='4'] .flow-step:nth-child(4n)::after {
+  content: none;
+}
+
+/* Phones: an odd last stat ("3 weeks") takes the full row so its value stays on one line. */
+@media (max-width: 734px) {
+  .featured-card .stat:last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
+}
+
+/* Medium widths: four across gets too narrow inside the modal. */
+@media (max-width: 1068px) {
+  .flow[data-columns='4'] {
+    --flow-columns: 2;
+  }
+
+  .flow[data-columns='4'] .flow-step:nth-child(2n)::after {
+    content: none;
+  }
+}
+
+/* Phones: one column, number beside the text, connectors run down. */
+@media (max-width: 734px) {
+  .flow,
+  .flow[data-columns='4'] {
+    --flow-columns: 1;
+    --flow-gap: 12px;
+    row-gap: var(--flow-gap);
+  }
+
+  .flow-step {
+    flex-direction: row;
+    align-items: center;
+  }
+
+  .flow-text {
+    font-size: 17px;
+    line-height: 1.4705882353;
+    letter-spacing: -0.022em;
+  }
+
+  .flow-number {
+    flex: none;
+  }
+
+  .flow[data-columns] .flow-step:nth-child(n)::after {
+    content: '';
+    top: 100%;
+    left: calc(var(--flow-pad) + var(--flow-dot) / 2 - 1px);
+    width: 2px;
+    height: var(--flow-gap);
+  }
+
+  .flow[data-columns] .flow-step:last-child::after {
+    content: none;
+  }
+}
+
 .footer {
   background: var(--footer-bg);
   color: var(--footer-text);
@@ -1177,6 +1330,7 @@ main:focus {
 
 .globalnav-kbd kbd {
   padding: 3px 6px;
+  white-space: nowrap;
   border: 1px solid var(--divider);
   border-radius: 6px;
   font-family: var(--font-text);
@@ -1191,8 +1345,8 @@ main:focus {
   border-color: currentColor;
 }
 
-/* Only where there's a mouse and room in the nav; the shortcut works anywhere. */
-@media (max-width: 833px), (hover: none) {
+/* Only where there's a mouse and room in the nav (large screens); the shortcut works anywhere. */
+@media (max-width: 1068px), (hover: none) {
   .globalnav-kbd {
     display: none;
   }
@@ -2055,6 +2209,7 @@ button {
   .tile,
   .modal,
   .modal-close,
+  .flow-step,
   .globalnav {
     border: 1px solid CanvasText;
   }

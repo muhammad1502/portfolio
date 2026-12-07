@@ -25,6 +25,13 @@ export interface ResumeEntry {
   /** Headline numbers for the tile. Each value + label restates a metric that
    *  already appears in this entry's copy. Never add a figure that isn't. */
   stats?: Stat[];
+  /** Optional step-by-step summary, shown in the details modal after the first section. */
+  flow?: Flow;
+}
+
+export interface Flow {
+  title: string;
+  steps: string[];
 }
 
 export interface Stat {
@@ -68,6 +75,17 @@ export interface CaseStudy {
   title: string;
   summary: string;
   tools: string;
+  writeup: ResumeEntry;
+}
+
+/** The one piece of work shown first, right after About. Its write-up opens in the details modal. */
+export interface FeaturedWork {
+  id: string;
+  kind: string;
+  title: string;
+  line: string;
+  stats: Stat[];
+  guardrails: string;
   writeup: ResumeEntry;
 }
 
@@ -300,46 +318,61 @@ export const projects: Project[] = [
   },
 ];
 
-// Real Ninpo investigations, anonymized: no client names, hostnames, users or IPs.
-export const caseStudies: CaseStudy[] = [
-  {
-    id: 'case-autotriage',
-    kind: 'Automation · Python and Elastic',
+// Featured first: the automation work, with its write-up in the details modal.
+export const featured: FeaturedWork = {
+  id: 'featured-autotriage',
+  kind: 'Automation · Python and Elastic',
+  title: 'Closing routine alerts only with proof',
+  line: 'A Python pipeline that checks each routine alert against the evidence in Elastic before closing it with a written reason, and hands everything else to an analyst.',
+  stats: [
+    { value: '1,210', label: 'alerts closed with verified evidence' },
+    { value: '412', label: 'escalated for analyst review' },
+    { value: '3 weeks', label: 'from launch' },
+  ],
+  guardrails: 'Every rule is scoped to one client and one exact behavior. High-risk alerts always go to a person.',
+  writeup: {
+    id: 'writeup-case-autotriage',
+    period: 'Case study',
     title: 'Closing routine alerts only with proof',
-    summary:
-      'Many alerts in our queue were routine but still needed an analyst to open, check and close them. I built a pipeline that does that check against the evidence, and hands everything else to a person.',
-    tools: 'Python · Elastic ES|QL · GitLab API · Slack · VirusTotal API',
-    writeup: {
-      id: 'writeup-case-autotriage',
-      period: 'Case study',
-      title: 'Closing routine alerts only with proof',
-      subtitle: 'SOC automation',
-      meta: 'Internal tooling',
-      description: 'How I automated routine alert triage without letting the automation guess.',
-      sections: [
-        {
-          label: 'The problem',
-          text: 'Our SOC works every alert as a GitLab issue. A large share were routine: signed software updaters, RMM and Group Policy scripts, a user signing in from their own phone. Each one still needed an analyst to open it, check the evidence and write a closing reason.',
-        },
-        {
-          label: 'The approach',
-          text: 'I built a Python job that reads the queue every five minutes during my shift. It never trusts the alert text on its own. For each candidate rule it queries Elastic with ES|QL to confirm the evidence: the code-signing publisher, the full process tree back to the script or service that started it, or whether a sign-in matches the user and network the client normally sees.',
-        },
-        {
-          label: 'Guardrails',
-          text: 'Every rule is scoped to one client and one exact behavior, so a pattern that is normal for one environment is never trusted in another. High-risk alert types, such as malware prevention and memory dump alerts, always go to a person. Anything the pipeline cannot clear is posted to a Slack channel with a direct link, so nothing waits unseen.',
-        },
-        {
-          label: 'How it grows',
-          text: 'When a flagged alert is confirmed benign after investigation, that pattern becomes a new scoped rule, tested against the real alert the same day. Indicators can be enriched with VirusTotal lookups, but a reputation score never closes an alert on its own.',
-        },
-        {
-          label: 'The outcome',
-          text: 'In its first three weeks the pipeline closed **1,210** alerts, each with a written reason backed by Elastic data, and escalated **412** for analyst review.',
-        },
+    subtitle: 'SOC automation',
+    meta: 'Internal tooling',
+    description: 'How I automated routine alert triage without letting the automation guess.',
+    flow: {
+      title: 'How the pipeline works',
+      steps: [
+        'Alert arrives in the queue',
+        'Matched against client-scoped rules',
+        'Evidence verified in Elastic with ES|QL',
+        'Closed with a written reason, or sent to an analyst',
       ],
     },
+    sections: [
+      {
+        label: 'The problem',
+        text: 'Our SOC works every alert as a GitLab issue. A large share were routine: signed software updaters, RMM and Group Policy scripts, a user signing in from their own phone. Each one still needed an analyst to open it, check the evidence and write a closing reason.',
+      },
+      {
+        label: 'The approach',
+        text: 'I built a Python job that reads the queue every five minutes during my shift. It never trusts the alert text on its own. For each candidate rule it queries Elastic with ES|QL to confirm the evidence: the code-signing publisher, the full process tree back to the script or service that started it, or whether a sign-in matches the user and network the client normally sees.',
+      },
+      {
+        label: 'Guardrails',
+        text: 'Every rule is scoped to one client and one exact behavior, so a pattern that is normal for one environment is never trusted in another. High-risk alert types, such as malware prevention and memory dump alerts, always go to a person. Anything the pipeline cannot clear is posted to a Slack channel with a direct link, so nothing waits unseen.',
+      },
+      {
+        label: 'How it grows',
+        text: 'When a flagged alert is confirmed benign after investigation, that pattern becomes a new scoped rule, tested against the real alert the same day. Indicators can be enriched with VirusTotal lookups, but a reputation score never closes an alert on its own.',
+      },
+      {
+        label: 'The outcome',
+        text: 'In its first three weeks the pipeline closed **1,210** alerts, each with a written reason backed by Elastic data, and escalated **412** for analyst review.',
+      },
+    ],
   },
+};
+
+// Real Ninpo investigations, anonymized: no client names, hostnames, users or IPs.
+export const caseStudies: CaseStudy[] = [
   {
     id: 'case-wp-login',
     kind: 'Account investigation · WordPress',
@@ -353,6 +386,17 @@ export const caseStudies: CaseStudy[] = [
       title: 'An admin login nobody expected',
       subtitle: 'Account investigation',
       description: "How I checked an unexpected administrator sign-in to a client's WordPress site.",
+      flow: {
+        title: 'How it unfolded',
+        steps: [
+          'Admin sign-in from a hosting provider abroad',
+          "Compared with the site's sign-in history",
+          'No failed attempts or lockouts',
+          'No matching travel in Microsoft 365',
+          'Asked the client to confirm',
+          "Former contractor's old account, since removed",
+        ],
+      },
       sections: [
         {
           label: 'The alert',
@@ -386,6 +430,16 @@ export const caseStudies: CaseStudy[] = [
       title: 'A PDF editor that was really an infostealer',
       subtitle: 'Threat intel investigation',
       description: 'How I connected a single hash match to a known malware campaign.',
+      flow: {
+        title: 'How it unfolded',
+        steps: [
+          'Threat intel hash match on a laptop',
+          'Publisher and hashes traced to public research',
+          'Matched a known infostealer campaign',
+          'Laptop flagged for isolation',
+          'Client replaced the machine',
+        ],
+      },
       sections: [
         {
           label: 'The alert',
@@ -419,6 +473,16 @@ export const caseStudies: CaseStudy[] = [
       title: 'A remote-access installer that never ran',
       subtitle: 'Phishing response',
       description: 'How I confirmed that a phishing download was contained before it could do anything.',
+      flow: {
+        title: 'How it unfolded',
+        steps: [
+          'Document-sharing lure clicked',
+          'ZIP archive downloaded',
+          'Trojanized remote-access installer inside',
+          'Defender quarantined it at download',
+          'No execution, persistence or follow-on activity',
+        ],
+      },
       sections: [
         {
           label: 'The report',
@@ -452,6 +516,16 @@ export const caseStudies: CaseStudy[] = [
       title: 'A malware alert that was really a compiler',
       subtitle: 'False positive investigation',
       description: 'How I worked out that a machine-learning malware alert on an IIS web server was normal ASP.NET behavior.',
+      flow: {
+        title: 'The process chain',
+        steps: [
+          'IIS worker process (w3wp.exe)',
+          'C# compiler (csc.exe)',
+          'cvtres.exe',
+          'App_Web_*.dll in ASP.NET Temporary Files',
+          'Closed as a false positive',
+        ],
+      },
       sections: [
         {
           label: 'The alert',
@@ -485,6 +559,16 @@ export const caseStudies: CaseStudy[] = [
       title: 'Bank security codes that "never arrived"',
       subtitle: 'Email investigation',
       description: 'How I traced "missing" emails to activity that happened after they were delivered.',
+      flow: {
+        title: 'How it unfolded',
+        steps: [
+          'Bank emails reported missing',
+          'Message Trace: delivered',
+          'Email gateway: classified clean',
+          'Found in Deleted Items',
+          'Five moved there within about three minutes, from one Outlook on the web session',
+        ],
+      },
       sections: [
         {
           label: 'The report',
@@ -518,6 +602,16 @@ export const caseStudies: CaseStudy[] = [
       title: 'Unpacking a malicious USB drive',
       subtitle: 'Malware analysis',
       description: 'How I examined a suspicious USB drive safely and recovered its payload.',
+      flow: {
+        title: 'The chain',
+        steps: [
+          'VBScript on the USB drive',
+          'Batch file',
+          'Attempted DLL drop',
+          'Blocked by Elastic',
+          'Payload recovered as base64 for analysis',
+        ],
+      },
       sections: [
         {
           label: 'The situation',
@@ -547,6 +641,16 @@ export const caseStudies: CaseStudy[] = [
       title: 'A phishing link that asked for a device code',
       subtitle: 'Phishing analysis',
       description: 'How I worked out what a suspicious link really did, then checked whether it had worked.',
+      flow: {
+        title: 'How it unfolded',
+        steps: [
+          'Suspicious link reported',
+          'Related activity searched in Elastic (KQL)',
+          'Link detonated in an ANY.RUN sandbox',
+          'Device code phishing chain on Cloudflare Workers',
+          'Entra ID sign-in logs checked',
+        ],
+      },
       sections: [
         {
           label: 'Triage',
