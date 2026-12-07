@@ -132,7 +132,7 @@ export const experience: ResumeEntry[] = [
     period: 'Oct 2024 to present',
     title: 'Security Operations Analyst',
     subtitle: 'Ninpo Inc.',
-    href: 'https://ninpo.com',
+    href: 'https://www.ninpo.com/en/',
     meta: 'Ottawa, Canada · Remote',
     description:
       'SOC analyst for a Canadian cybersecurity firm. I handle threat detection, incident response and IT operations for **70+** North American client organizations across **150+** monitored environments.',
