@@ -8,6 +8,7 @@ import { DetailsModal } from './components/DetailsModal';
 import { Footer } from './components/Footer';
 import { BackToTop } from './components/BackToTop';
 import { Projects } from './components/Projects';
+import { Repos } from './components/Repos';
 import { CaseStudies } from './components/CaseStudies';
 import { Featured } from './components/Featured';
 import { CommandPalette } from './components/CommandPalette';
@@ -98,6 +99,8 @@ export default function App() {
         <CaseStudies onOpen={setOpenEntry} />
 
         <Projects onOpenWriteup={setOpenEntry} />
+
+        <Repos />
 
         <section id="skills" className="section" aria-labelledby="skills-title">
           <div className="viewport-content">
