@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { ArrowUp } from 'lucide-react';
-import { haptic, scrollToTop } from '../lib/motion';
+import { haptic, prefersReducedMotion, scrollToTop } from '../lib/motion';
 
 const R = 21; // ring radius inside the 48px button
 const CIRCUMFERENCE = 2 * Math.PI * R;
@@ -9,6 +9,7 @@ const CIRCUMFERENCE = 2 * Math.PI * R;
  * A floating button (all screen sizes) that appears once you've
  * scrolled past the first screen. Its ring fills with reading progress; a
  * tap glides back to the top. Hidden, it's inert and out of the tab order.
+ * With a mouse it leans a few pixels toward the pointer (magnetic).
  */
 export function BackToTop() {
   const [shown, setShown] = useState(false);
@@ -49,6 +50,15 @@ export function BackToTop() {
       className={`back-to-top${shown ? ' is-shown' : ''}`}
       aria-label="Back to top"
       aria-hidden={!shown}
+      onPointerMove={(e) => {
+        if (e.pointerType !== 'mouse' || prefersReducedMotion()) return;
+        const r = e.currentTarget.getBoundingClientRect();
+        const pull = (d: number) => Math.max(-6, Math.min(6, d * 0.3));
+        e.currentTarget.style.translate = `${pull(e.clientX - r.left - r.width / 2)}px ${pull(e.clientY - r.top - r.height / 2)}px`;
+      }}
+      onPointerLeave={(e) => {
+        e.currentTarget.style.translate = '';
+      }}
       onClick={() => {
         haptic();
         scrollToTop();
