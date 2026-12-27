@@ -7,6 +7,10 @@
 - LinkedIn: https://www.linkedin.com/in/mabddullah
 - GitHub: https://github.com/muhammad1502
 
+## What I bring
+- Repetitive work, automated safely: turns routine work into automation that checks the evidence and never guesses. The alert triage pipeline closed 1,210 alerts in its first three weeks, each with a written reason, and passed 412 to a person.
+- Security and IT in one person: investigates threats and keeps everyday systems running, from Microsoft 365 and VPNs to laptops and onboarding. Suits a small team with no security person yet.
+
 ## Featured
 - Closing routine alerts only with proof (automation, Python and Elastic): a Python pipeline that checks each routine alert against the evidence in Elastic before closing it with a written reason, and hands everything else to an analyst. In its first three weeks it closed 1,210 alerts with verified evidence and escalated 412 for analyst review. Every rule is scoped to one client and one exact behavior, and high-risk alerts always go to a person.
 
