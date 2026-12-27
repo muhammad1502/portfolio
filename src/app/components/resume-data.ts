@@ -89,6 +89,15 @@ export interface FeaturedWork {
   writeup: ResumeEntry;
 }
 
+/** One of the two main strengths. `proof` is an existing entry, opened in the details modal. */
+export interface Strength {
+  id: string;
+  kind: string;
+  title: string;
+  text: string;
+  proof: ResumeEntry;
+}
+
 export interface Certification {
   id: string;
   name: string;
@@ -370,6 +379,24 @@ export const featured: FeaturedWork = {
     ],
   },
 };
+
+// Shown right after the hero. Every number restates one in the entry it links to.
+export const strengths: Strength[] = [
+  {
+    id: 'strength-automation',
+    kind: 'Automation',
+    title: 'Repetitive work, automated safely',
+    text: 'I turn routine work into automation that checks the evidence and never guesses. My alert triage pipeline closed **1,210** alerts in its first three weeks, each with a written reason, and passed **412** to a person.',
+    proof: featured.writeup,
+  },
+  {
+    id: 'strength-security-it',
+    kind: 'Security and IT',
+    title: 'Security and IT in one person',
+    text: 'I investigate threats and keep everyday systems running, from Microsoft 365 and VPNs to laptops and onboarding. I helped contain an active ransomware attack and resolved **100+** IT support tickets in 2026. That suits a small team with no security person yet.',
+    proof: experience[0],
+  },
+];
 
 // Real Ninpo investigations, anonymized: no client names, hostnames, users or IPs.
 export const caseStudies: CaseStudy[] = [

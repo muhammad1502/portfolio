@@ -11,6 +11,7 @@ import { Projects } from './components/Projects';
 import { Repos } from './components/Repos';
 import { CaseStudies } from './components/CaseStudies';
 import { Featured } from './components/Featured';
+import { Strengths } from './components/Strengths';
 import { CommandPalette } from './components/CommandPalette';
 import { Toaster } from './components/Toast';
 import { SectionChips } from './components/SectionChips';
@@ -58,6 +59,8 @@ export default function App() {
 
       <main id="main" tabIndex={-1}>
         <Hero />
+
+        <Strengths onOpen={setOpenEntry} />
 
         <section id="about" className="section" aria-labelledby="about-title">
           <div className="viewport-content">

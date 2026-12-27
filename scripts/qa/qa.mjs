@@ -534,6 +534,29 @@ for (const colorScheme of ['light', 'dark']) {
   await ctx.close();
 }
 
+// ---------- 2j2. what I bring: two strengths, each opening its proof ----------
+{
+  const { ctx, page, errors } = await open();
+  const s = await page.evaluate(() => ({
+    first: document.querySelector('main > section[id]:has(.card)')?.id,
+    beforeAbout: document.getElementById('strengths')?.nextElementSibling?.id === 'about',
+    titles: [...document.querySelectorAll('#strengths .card-title')].map((t) => t.textContent),
+  }));
+  check(s.first === 'strengths' && s.beforeAbout, '"What I bring" sits between the hero and About ' + JSON.stringify(s));
+  check(JSON.stringify(s.titles) === JSON.stringify(['Repetitive work, automated safely', 'Security and IT in one person']), 'two strengths ' + JSON.stringify(s.titles));
+  const proofs = ['Closing routine alerts only with proof', 'Security Operations Analyst'];
+  for (let i = 0; i < proofs.length; i++) {
+    const b = page.locator('#strengths .button').nth(i);
+    await b.scrollIntoViewIfNeeded(); await b.click(); await page.waitForTimeout(600);
+    const title = await page.evaluate(() => { const d = document.querySelector('dialog.modal'); return d.open && d.querySelector('.modal-headline')?.textContent; });
+    check(title === proofs[i], `strength ${i + 1} opens its proof: ${title}`);
+    await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+    check(await page.evaluate(() => document.activeElement?.closest('#strengths') !== null), `focus returns to strength ${i + 1}`);
+  }
+  check(errors.length === 0, 'what I bring: no errors ' + errors.join('|'));
+  await ctx.close();
+}
+
 // ---------- 2k. featured block + write-up step flows ----------
 {
   const { ctx, page, errors } = await open();
