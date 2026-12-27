@@ -36,6 +36,10 @@
 
   --ease: cubic-bezier(0.28, 0.11, 0.32, 1);
   --ease-nav: cubic-bezier(0.4, 0, 0.6, 1);
+  /* Apple springs as linear() curves (bounce 0, except snappy's slight settle), from design-and-build's springs.css. */
+  --apple-quick: 405ms linear(0, 0.003 1%, 0.019 2.5%, 0.045 4%, 0.079 5.4%, 0.118 6.9%, 0.161 8.4%, 0.358 14.8%, 0.459 18.3%, 0.55 21.7%, 0.63 25.2%, 0.698 28.7%, 0.756 32.1%, 0.803 35.6%, 0.848 39.5%, 0.886 44%, 0.919 48.9%, 0.944 54.4%, 0.964 60.8%, 0.978 67.7%, 0.988 75.6%, 0.994 86%, 0.998 99.8%, 1);
+  --apple-smooth: 674ms linear(0, 0.005 1.2%, 0.022 2.7%, 0.049 4.2%, 0.084 5.6%, 0.157 8.3%, 0.367 15.1%, 0.462 18.4%, 0.555 22%, 0.63 25.2%, 0.695 28.5%, 0.754 32%, 0.803 35.6%, 0.847 39.5%, 0.886 43.9%, 0.919 49%, 0.945 54.6%, 0.964 60.8%, 0.978 67.7%, 0.987 75.4%, 0.994 86.1%, 0.998 100%, 1);
+  --apple-snappy: 641ms linear(0, 0.005 1.2%, 0.023 2.8%, 0.051 4.4%, 0.095 6.2%, 0.139 7.8%, 0.186 9.4%, 0.409 16.2%, 0.514 19.7%, 0.61 23.1%, 0.686 26.2%, 0.752 29.3%, 0.813 32.8%, 0.862 36.2%, 0.901 39.6%, 0.936 43.7%, 0.965 48.4%, 0.984 53.4%, 0.997 59%, 1.004 64.9%, 1.006 72.4%, 1.002 99.9%, 1);
   /* Theme crossfade: long and even enough to read as a fade, not a cut. */
   --theme-fade: 0.8s;
   --ease-fade: cubic-bezier(0.25, 0.1, 0.25, 1);
@@ -139,6 +143,8 @@
 }
 
 html {
+  /* Opening quote marks hang outside the text edge (Safari; ignored elsewhere). */
+  hanging-punctuation: first allow-end last;
   scroll-behavior: smooth;
   scroll-padding-top: var(--nav-height);
   scrollbar-gutter: stable;
@@ -546,13 +552,17 @@ main:focus {
     background: var(--nav-bg-solid);
     visibility: hidden;
     opacity: 0;
-    transition: opacity 0.24s var(--ease-nav), visibility 0s linear 0.24s;
+    /* Grows from the menu button (top right) and fades as one piece; leaving is quicker. */
+    scale: 0.96;
+    transform-origin: calc(100% - 22px) 0;
+    transition: opacity 0.16s linear, scale 0.16s cubic-bezier(0.3, 0, 0.8, 0.15), visibility 0s linear 0.16s;
   }
 
   .globalnav.is-open .globalnav-flyout {
     visibility: visible;
     opacity: 1;
-    transition: opacity 0.24s var(--ease-nav), visibility 0s;
+    scale: 1;
+    transition: opacity 0.2s linear, scale var(--apple-quick), visibility 0s;
   }
 
   .globalnav-flyout-link {
@@ -564,9 +574,7 @@ main:focus {
     line-height: 1.1428571429;
     font-weight: 600;
     letter-spacing: 0.007em;
-    opacity: 0;
-    transform: translateY(-8px);
-    transition: opacity 0.24s var(--ease-nav), transform 0.24s var(--ease-nav), color 0.32s var(--ease-nav);
+    transition: color 0.32s var(--ease-nav);
   }
 
   .globalnav-flyout-link:hover {
@@ -591,11 +599,6 @@ main:focus {
     background: var(--accent);
   }
 
-  .globalnav.is-open .globalnav-flyout-link {
-    opacity: 1;
-    transform: none;
-    transition-delay: calc(var(--i, 0) * 20ms + 40ms);
-  }
 }
 
 @media (max-width: 419px) {
@@ -1099,7 +1102,7 @@ main:focus {
 .contact-card:hover {
   text-decoration: none;
   transform: scale(1.015);
-  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.08);
+  box-shadow: 0 4px 24px var(--card-shadow);
 }
 
 .contact-card:active {
@@ -1540,8 +1543,8 @@ main:focus {
 .palette {
   width: min(100% - 40px, 620px);
   max-width: none;
-  max-height: 70vh;
-  margin: 14vh auto auto;
+  max-height: 70svh;
+  margin: 14svh auto auto;
   padding: 0;
   border: 0;
   border-radius: var(--radius-card);
@@ -1562,6 +1565,23 @@ main:focus {
   -webkit-backdrop-filter: blur(6px);
   backdrop-filter: blur(6px);
   animation: backdrop-in 0.28s var(--ease);
+}
+
+/* Opened from the nav's shortcut button: grow out of it (origin set in CommandPalette). */
+.palette[open][data-from='control'] {
+  animation: palette-grow var(--apple-quick), palette-fade 0.15s linear;
+}
+
+@keyframes palette-grow {
+  from {
+    scale: 0.85;
+  }
+}
+
+@keyframes palette-fade {
+  from {
+    opacity: 0;
+  }
 }
 
 @keyframes palette-in {
@@ -1695,6 +1715,7 @@ main:focus {
 .whoami {
   margin-bottom: 20px;
   font-family: ui-monospace, 'SF Mono', SFMono-Regular, Menlo, Consolas, monospace;
+  font-variant-numeric: slashed-zero;
   font-size: 15px;
   line-height: 1.5;
   letter-spacing: 0;
@@ -1779,7 +1800,7 @@ main:focus {
   opacity: 0;
   transform: translateY(12px) scale(0.85);
   pointer-events: none;
-  transition: opacity 0.3s var(--ease-nav), transform 0.4s var(--ease);
+  transition: opacity 0.3s var(--ease-nav), transform 0.4s var(--ease), translate var(--apple-smooth);
 }
 
 .back-to-top.is-shown {
@@ -1994,6 +2015,7 @@ main:focus {
   }
 
   .section-chips-track {
+    position: relative;
     display: flex;
     height: 100%;
     padding: 0 12px;
@@ -2028,9 +2050,28 @@ main:focus {
     transition: background-color 0.3s var(--ease-nav), color 0.3s var(--ease-nav);
   }
 
+  .section-chip span {
+    position: relative;
+  }
+
   .section-chip.is-current span {
     background: var(--text);
     color: var(--bg);
+  }
+
+  /* Once the gliding pill is placed it carries the fill instead. */
+  .section-chips-track[data-glide] .section-chip.is-current span {
+    background: transparent;
+  }
+
+  .section-chips-pill {
+    position: absolute;
+    top: 0;
+    left: 0;
+    border-radius: 980px;
+    background: var(--text);
+    pointer-events: none;
+    transition: transform var(--apple-quick), width var(--apple-quick), background-color 0.3s var(--ease-nav);
   }
 
   /* Phones: Projects become a swipeable carousel that peeks the next card. */
@@ -2054,6 +2095,13 @@ main:focus {
   .projects-track > .project-card {
     flex: 0 0 86%;
     scroll-snap-align: center;
+    /* Velocity tilt: Projects.tsx sets --tilt from the swipe speed. */
+    rotate: y var(--tilt, 0deg);
+    transition: rotate var(--apple-smooth);
+  }
+
+  .projects-track {
+    perspective: 1200px;
   }
 
   .carousel-dots {
@@ -2200,6 +2248,17 @@ main:focus {
     transform 0.6s var(--ease), opacity 0.4s var(--ease-nav) !important;
 }
 
+/* Toggle squash: the icon squashes while pressed and springs back on release. */
+.globalnav-theme .theme-icon {
+  transition: scale var(--apple-snappy);
+}
+
+.globalnav-theme:active .theme-icon {
+  scale: 1.18 0.82;
+  transition-duration: 0.1s;
+  transition-timing-function: var(--ease-nav);
+}
+
 /* Theme icon: sun (light) morphs into moon (dark). The rays spin away and
    shrink, the disc grows, and the mask circle slides in to carve a crescent. */
 .theme-icon .theme-icon-core,
@@ -2273,7 +2332,15 @@ main:focus {
   inset: 0;
   z-index: -1;
   border-radius: inherit;
-  background: radial-gradient(var(--glow) circle at var(--mx, 50%) var(--my, 50%), var(--spotlight), transparent 70%);
+  background: radial-gradient(
+    var(--glow) circle at var(--mx, 50%) var(--my, 50%),
+    var(--spotlight),
+    color-mix(in srgb, var(--spotlight) 74%, transparent) 19%,
+    color-mix(in srgb, var(--spotlight) 46%, transparent) 36%,
+    color-mix(in srgb, var(--spotlight) 22%, transparent) 50%,
+    color-mix(in srgb, var(--spotlight) 7%, transparent) 61%,
+    transparent 70%
+  );
   opacity: 0;
   transition: opacity 0.35s var(--ease-nav);
   pointer-events: none;
@@ -2357,6 +2424,17 @@ button {
   .hero-photo:hover,
   .button:hover {
     transform: none;
+  }
+
+  /* No scaling or tilting: the menu, palette and theme icon simply appear. */
+  .globalnav-flyout,
+  .globalnav-theme:active .theme-icon,
+  .palette[open][data-from='control'] {
+    scale: none;
+  }
+
+  .projects-track > .project-card {
+    rotate: none;
   }
 
   .whoami-caret {
