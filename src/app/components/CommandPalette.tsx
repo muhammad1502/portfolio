@@ -19,6 +19,8 @@ interface Action {
 
 interface CommandPaletteProps {
   open: boolean;
+  /** The control it was opened from; it grows out of that spot. */
+  from?: HTMLElement | null;
   onClose: () => void;
   mode: ThemeMode;
   onToggleTheme: () => void;
@@ -33,7 +35,7 @@ const github = contacts.find((c) => c.id === 'github')?.href ?? '';
  * Enter to run. Built on <dialog> (focus trapped, Escape closes) with the
  * WAI-ARIA combobox + listbox pattern for the search field and results.
  */
-export function CommandPalette({ open, onClose, mode, onToggleTheme }: CommandPaletteProps) {
+export function CommandPalette({ open, from, onClose, mode, onToggleTheme }: CommandPaletteProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const inputRef = useRef<HTMLInputElement>(null);
   const [query, setQuery] = useState('');
@@ -118,6 +120,15 @@ export function CommandPalette({ open, onClose, mode, onToggleTheme }: CommandPa
       setQuery('');
       setIndex(0);
       d.showModal();
+      // Opened by pointer: grow out of the control (origin-aware). By keyboard: a plain fade.
+      if (from) {
+        // offsetLeft/Top ignore the entrance transform already running on the fixed dialog.
+        const f = from.getBoundingClientRect();
+        d.style.transformOrigin = `${f.left + f.width / 2 - d.offsetLeft}px ${f.top + f.height / 2 - d.offsetTop}px`;
+        d.dataset.from = 'control';
+      } else {
+        delete d.dataset.from;
+      }
       inputRef.current?.focus();
     } else if (!open && d.open) {
       d.close();

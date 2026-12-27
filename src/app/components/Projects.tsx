@@ -9,6 +9,7 @@ import { haptic, prefersReducedMotion } from '../lib/motion';
  * Projects. Desktop: the usual card grid. Phones (site.css): a swipeable,
  * snapping carousel that peeks the next card, with page dots below. The
  * active dot stretches into a pill; tapping a dot jumps to that card.
+ * Swiping tilts the cards with the swipe's speed; they settle when it stops.
  */
 export function Projects({ onOpenWriteup }: { onOpenWriteup: (entry: ResumeEntry) => void }) {
   const trackRef = useRef<HTMLDivElement>(null);
@@ -19,8 +20,20 @@ export function Projects({ onOpenWriteup }: { onOpenWriteup: (entry: ResumeEntry
     const track = trackRef.current;
     if (!track) return;
     let frame = 0;
+    let lastX = track.scrollLeft;
+    let lastT = performance.now();
+    let settle = 0;
     const update = () => {
       frame = 0;
+      const now = performance.now();
+      if (!prefersReducedMotion()) {
+        const v = (track.scrollLeft - lastX) / Math.max(1, now - lastT); // px per ms
+        track.style.setProperty('--tilt', `${Math.max(-8, Math.min(8, -v * 4)).toFixed(2)}deg`);
+        clearTimeout(settle);
+        settle = window.setTimeout(() => track.style.setProperty('--tilt', '0deg'), 80);
+      }
+      lastX = track.scrollLeft;
+      lastT = now;
       const mid = track.scrollLeft + track.clientWidth / 2;
       const cards = Array.from(track.children) as HTMLElement[];
       let best = 0;
@@ -36,6 +49,7 @@ export function Projects({ onOpenWriteup }: { onOpenWriteup: (entry: ResumeEntry
     track.addEventListener('scroll', onScroll, { passive: true });
     return () => {
       cancelAnimationFrame(frame);
+      clearTimeout(settle);
       track.removeEventListener('scroll', onScroll);
     };
   }, []);
