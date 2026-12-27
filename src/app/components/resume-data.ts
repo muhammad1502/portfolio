@@ -727,3 +727,171 @@ export const certifications: Certification[] = [
     note: 'Valid through Jul 2027',
   },
 ];
+
+export interface Repo {
+  name: string;
+  /** Repository slug on github.com/muhammad1502. */
+  slug: string;
+  description: string;
+  tech: string;
+}
+
+// Public repositories only, each description restating its README. Private repos are left out.
+export const repoGroups: { id: string; label: string; repos: Repo[] }[] = [
+  {
+    id: 'own',
+    label: 'Own projects',
+    repos: [
+      {
+        name: 'Hunt Library',
+        slug: 'hunt-library',
+        description:
+          'Threat-hunt packs for attacks in the news, each with ES|QL and KQL hunts, Sigma rules, sourced indicators, triage steps and hardening.',
+        tech: 'ES|QL, KQL, Sigma, Python',
+      },
+      {
+        name: 'GitLab Triage Accelerator',
+        slug: 'gitlab-automator',
+        description: 'Browser extension that comments, labels, assigns and closes a GitLab issue in one click or keyboard shortcut.',
+        tech: 'JavaScript, Manifest V3',
+      },
+      {
+        name: 'VT Checker for Android',
+        slug: 'vt-checker-android',
+        description:
+          'Adds Check on VirusTotal to the text-selection menu and Share sheet, and points out common scam-link tricks before you check.',
+        tech: 'Kotlin, Android',
+      },
+      {
+        name: 'VT Extension',
+        slug: 'vt-extension',
+        description: 'Right-click a selected IP address, URL, hash or domain to look it up on VirusTotal.',
+        tech: 'JavaScript, Manifest V3',
+      },
+      {
+        name: 'Plainframe',
+        slug: 'plainframe',
+        description:
+          'Removes location, camera, AI generation and Content Credentials metadata from photos and videos on your own device. Nothing is uploaded.',
+        tech: 'JavaScript, Android',
+      },
+      {
+        name: 'Decant',
+        slug: 'decant',
+        description:
+          'Converts documents, images, video, audio, spreadsheets, archives and fonts in the browser, without uploading the files.',
+        tech: 'TypeScript, Android',
+      },
+      {
+        name: 'engineering-kit',
+        slug: 'engineering-kit',
+        description:
+          'A decision log, risk register and project charter, with a checker that fails the build when they stop being true.',
+        tech: 'Python',
+      },
+      {
+        name: 'apple-web-design',
+        slug: 'apple-web-design',
+        description: 'The design system, starter site and test suite this site is built on, packaged for reuse.',
+        tech: 'React, TypeScript, Playwright',
+      },
+      {
+        name: 'Portfolio',
+        slug: 'portfolio',
+        description: 'The source of this site.',
+        tech: 'React, TypeScript, Vite',
+      },
+      {
+        name: 'Icon Atelier',
+        slug: 'icon-atelier-app',
+        description: 'Android app that makes an icon set from the apps on your phone, then builds and installs it as an icon pack.',
+        tech: 'Kotlin, Android',
+      },
+      {
+        name: 'S25 Launcher',
+        slug: 's25-launcher',
+        description: 'A personal home screen for the Galaxy S25 Ultra with an iOS-inspired look, folders, widgets and search.',
+        tech: 'Kotlin, Android',
+      },
+      {
+        name: 'FocusBlocker',
+        slug: 'FocusBlocker',
+        description: 'Blocks notifications from chosen Android apps and restores the missed ones when blocking is turned off.',
+        tech: 'Kotlin, Android',
+      },
+      {
+        name: 'Link Opener Pro',
+        slug: 'link-opener',
+        description: 'Chrome extension that opens every link on a page matching your saved phrases in background tabs.',
+        tech: 'JavaScript, Manifest V3',
+      },
+      {
+        name: 'LeadMiner CRM',
+        slug: 'lead_miner',
+        description: 'Collects business listings from Google Maps into a local lead database with a web dashboard.',
+        tech: 'Python, React, SQLite',
+      },
+      {
+        name: 'QuackWash',
+        slug: 'QuackWashProject',
+        description: 'An early landing page for a home-cleaning booking service.',
+        tech: 'Next.js',
+      },
+      {
+        name: 'fcc-javascript',
+        slug: 'fcc-javascript',
+        description: 'A first JavaScript practice file.',
+        tech: 'JavaScript',
+      },
+    ],
+  },
+  {
+    id: 'university',
+    label: 'University',
+    repos: [
+      {
+        name: 'Islamabad Road Safety Atlas',
+        slug: 'Islamabad-Road-Safety-Atlas',
+        description:
+          'Final project with two classmates: crash hotspots, ranked high-risk road sections and spatial query tools for Islamabad.',
+        tech: 'PostGIS, Flask, MapLibre GL JS',
+      },
+      {
+        name: 'Kohat Banks and ATMs',
+        slug: 'Kohat-Banks-ATMs-Web-GIS',
+        description: 'Midterm project: bank branches and ATMs in Kohat District, with tehsil lookup and nearest-point search.',
+        tech: 'PostGIS, Express, Leaflet',
+      },
+      {
+        name: 'Deosai vegetation map',
+        slug: 'Deosai-Vegetation-Web-GIS-Lab-Assignment-4',
+        description: 'Lab 4: where vegetation grew in Deosai National Park in summer 2026, from Sentinel-2 NDVI.',
+        tech: 'Google Earth Engine, ArcGIS',
+      },
+      {
+        name: 'E-11 Health Facilities',
+        slug: 'webgis-assignment-3',
+        description: 'Assignment 3: hospitals and diagnostic laboratories in sector E-11, Islamabad.',
+        tech: 'PostGIS, Express, Leaflet',
+      },
+      {
+        name: 'Islamabad Weather Map',
+        slug: 'Islamabad-Weather-Web-GIS-Lab-Assignment-3',
+        description: 'Lab 3: current weather at three places in Islamabad from the Open-Meteo API.',
+        tech: 'MapLibre GL JS',
+      },
+      {
+        name: 'Islamabad Parks',
+        slug: 'Islamabad-Parks-Web-GIS-Lab-Assignment-2',
+        description: 'Lab 2: a database-driven map of 28 park facilities in Islamabad, with sign-in editing.',
+        tech: 'PostGIS, Express, Leaflet',
+      },
+      {
+        name: 'Pakistan Atlas',
+        slug: 'Pakistan-Interactive-Web-GIS-Lab-Assignment-1',
+        description: 'Lab 1: an interactive map of 20 cities and 20 weather stations in Pakistan.',
+        tech: 'Leaflet',
+      },
+    ],
+  },
+];

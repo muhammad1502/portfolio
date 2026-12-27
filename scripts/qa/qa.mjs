@@ -127,7 +127,7 @@ for (const colorScheme of ['light', 'dark']) {
 // ---------- 2. nav links + anchors (desktop) ----------
 {
   const { ctx, page, errors } = await open();
-  for (const id of ['about', 'featured', 'experience', 'cases', 'projects', 'skills', 'certifications', 'contact']) {
+  for (const id of ['about', 'featured', 'experience', 'cases', 'projects', 'github', 'skills', 'certifications', 'contact']) {
     await page.click(`.globalnav-list a[href="#${id}"]`);
     await scrollSettled(page);
     const top = await page.evaluate((id) => {
@@ -333,7 +333,7 @@ for (const colorScheme of ['light', 'dark']) {
   const state = () => page.evaluate(() => { const d = document.querySelector('dialog.palette'); return { open: d.open, focus: document.activeElement?.className, opts: d.querySelectorAll('[role=option]').length, active: document.querySelector('.palette-input').getAttribute('aria-activedescendant') }; });
   await page.keyboard.press('Control+k'); await page.waitForTimeout(300);
   const s1 = await state();
-  check(s1.open && s1.focus === 'palette-input' && s1.opts === 13 && s1.active === 'cmd-go-about', 'Ctrl+K opens the palette with the search focused and 13 actions ' + JSON.stringify(s1));
+  check(s1.open && s1.focus === 'palette-input' && s1.opts === 14 && s1.active === 'cmd-go-about', 'Ctrl+K opens the palette with the search focused and 14 actions ' + JSON.stringify(s1));
   await page.keyboard.press('ArrowDown'); await page.keyboard.press('ArrowDown');
   check((await state()).active === 'cmd-go-experience', 'arrow keys move the highlighted option');
   await page.keyboard.type('cv'); await page.waitForTimeout(100);
@@ -445,6 +445,29 @@ for (const colorScheme of ['light', 'dark']) {
   const r = await open({ reducedMotion: 'reduce' });
   check((await r.page.evaluate(() => getComputedStyle(document.querySelector('.whoami-caret')).animationName)) === 'none', 'reduced motion: caret does not blink');
   await r.ctx.close();
+}
+
+// ---------- 2h2. GitHub repositories ----------
+{
+  const { ctx, page, errors } = await open();
+  const g = await page.evaluate(() => {
+    const groups = [...document.querySelectorAll('#github .repo-group')].map((el) => ({
+      label: el.querySelector('h3')?.textContent,
+      rows: el.querySelectorAll('.cert-row').length,
+    }));
+    const links = [...document.querySelectorAll('#github a.repo-name')];
+    return {
+      groups,
+      links: links.length,
+      ok: links.every((a) => a.target === '_blank' && a.rel.includes('noopener') && a.href.startsWith('https://github.com/muhammad1502/') && a.textContent.includes('opens in a new tab')),
+      unique: new Set(links.map((a) => a.href)).size,
+      minH: Math.min(...links.map((a) => a.getBoundingClientRect().height)),
+    };
+  });
+  check(JSON.stringify(g.groups) === '[{"label":"Own projects","rows":16},{"label":"University","rows":7}]', 'GitHub: own projects (16) then University (7) ' + JSON.stringify(g.groups));
+  check(g.links === 23 && g.unique === 23 && g.ok && g.minH >= 24, 'GitHub: 23 distinct repo links, new tab, 24px+ targets ' + JSON.stringify(g));
+  check(errors.length === 0, 'GitHub: no errors ' + errors.join('|'));
+  await ctx.close();
 }
 
 // ---------- 2i. write-up ----------
@@ -716,7 +739,7 @@ for (const width of [320, 360, 390, 414, 600, 734, 735, 833, 834, 1024, 1068, 10
   check(await page.evaluate(() => document.getElementById('globalnav-flyout').hasAttribute('inert')), 'closed flyout is inert (not tabbable)');
   await toggle.click(); await page.waitForTimeout(500);
   const st = await page.evaluate(() => ({ exp: document.querySelector('.globalnav-menu-toggle').getAttribute('aria-expanded'), vis: getComputedStyle(document.querySelector('.globalnav-flyout')).visibility, lock: document.documentElement.style.overflow, links: [...document.querySelectorAll('.globalnav-flyout-link')].filter((a) => { const b = a.getBoundingClientRect(); return document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2)?.closest('a') === a; }).length }));
-  check(st.exp === 'true' && st.vis === 'visible' && st.lock === 'hidden' && st.links === 8, `menu opens: ${JSON.stringify(st)}`);
+  check(st.exp === 'true' && st.vis === 'visible' && st.lock === 'hidden' && st.links === 9, `menu opens: ${JSON.stringify(st)}`);
   await page.click('.globalnav-flyout-link[href="#skills"]'); await scrollSettled(page);
   const after = await page.evaluate(() => ({ exp: document.querySelector('.globalnav-menu-toggle').getAttribute('aria-expanded'), top: Math.round(document.getElementById('skills').getBoundingClientRect().top), lock: document.documentElement.style.overflow }));
   check(after.exp === 'false' && Math.abs(after.top - 88) <= 1 && after.lock === '', `menu link navigates + closes, section lands below nav + chips ${JSON.stringify(after)}`);
@@ -733,8 +756,8 @@ for (const width of [320, 360, 390, 414, 600, 734, 735, 833, 834, 1024, 1068, 10
   await page.click('.modal-close'); await page.waitForTimeout(400);
   check(!(await page.evaluate(() => document.querySelector('dialog.modal').open)), 'mobile modal closes');
   // tap targets
-  const small = await page.evaluate(() => [...document.querySelectorAll('a, button')].filter((el) => el.offsetParent && !el.closest('.footer, .skip-link')).map((el) => [el.className || el.textContent, el.offsetWidth, el.offsetHeight]).filter(([c, w, h]) => (/carousel-dot/.test(c) ? w < 32 : w < 44) || h < 44));
-  check(small.length === 0, 'mobile tap targets ≥44px (carousel dots 32×44; footer text links excluded) ' + JSON.stringify(small));
+  const small = await page.evaluate(() => [...document.querySelectorAll('a, button')].filter((el) => el.offsetParent && !el.closest('.footer, .skip-link')).map((el) => { const t = el.classList.contains('repo-name') ? el.closest('.cert-row') : el; return [el.className || el.textContent, t.offsetWidth, t.offsetHeight]; }).filter(([c, w, h]) => (/carousel-dot/.test(c) ? w < 32 : w < 44) || h < 44));
+  check(small.length === 0, 'mobile tap targets ≥44px (carousel dots 32×44; repo links use their whole row; footer text links excluded) ' + JSON.stringify(small));
   check(errors.length === 0, 'mobile: no errors ' + errors.join('|'));
   await ctx.close();
 }

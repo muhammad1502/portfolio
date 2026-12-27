@@ -279,7 +279,7 @@ main:focus {
   box-sizing: border-box;
   min-width: 188px; /* every button is the same size: fits the longest label */
   height: 44px;
-  padding: 0 21px;
+  padding: 0 20px;
   border: 1px solid transparent;
   border-radius: 980px;
   background: var(--btn-bg);
@@ -438,14 +438,14 @@ main:focus {
   text-decoration: none;
 }
 
-/* Medium widths: eight section links need slightly tighter spacing to fit on one line. */
+/* Medium widths: nine section links need tighter spacing to fit on one line. */
 @media (max-width: 1068px) {
   .globalnav-list {
-    margin-inline-start: 16px;
+    margin-inline-start: 12px;
   }
 
   .globalnav-link {
-    padding: 0 6px;
+    padding: 0 4px;
   }
 }
 
@@ -850,6 +850,48 @@ main:focus {
   padding-bottom: 0;
 }
 
+/* GitHub: the certification list rows, with the name as the link. */
+
+.repo-group + .repo-group {
+  margin-top: 48px;
+}
+
+.repo-group-title {
+  margin-bottom: 20px;
+}
+
+.repo-group .cert-row {
+  position: relative;
+}
+
+/* The whole row is the link's target, so a tap anywhere on it opens the repo (Fitts's Law). */
+.repo-name::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.repo-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-height: 24px;
+  color: var(--text);
+}
+
+.repo-name svg {
+  flex: none;
+  color: var(--text-2);
+}
+
+.repo-description {
+  margin-top: 4px;
+  color: var(--text);
+  font-size: 17px;
+  line-height: 1.4705882353;
+  letter-spacing: -0.022em;
+}
+
 /* certifications */
 
 .cert-list {
@@ -950,7 +992,7 @@ main:focus {
     grid-template-columns: minmax(0, 1fr);
     gap: 0;
     margin-top: 0;
-    padding-inline-start: calc(var(--featured-gap) * 0.625);
+    padding-inline-start: var(--featured-stats-inset, 40px);
     border-inline-start: 1px solid var(--divider);
   }
 
@@ -980,6 +1022,7 @@ main:focus {
   .featured-card {
     --featured-stats: 200px;
     --featured-gap: 40px;
+    --featured-stats-inset: 24px;
   }
 
   .featured-card > .tile-description {

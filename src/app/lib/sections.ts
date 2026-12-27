@@ -5,6 +5,7 @@ export const sections = [
   { id: 'experience', label: 'Experience' },
   { id: 'cases', label: 'Case studies' },
   { id: 'projects', label: 'Projects' },
+  { id: 'github', label: 'GitHub' },
   { id: 'skills', label: 'Skills' },
   { id: 'certifications', label: 'Certifications' },
   { id: 'contact', label: 'Contact' },
