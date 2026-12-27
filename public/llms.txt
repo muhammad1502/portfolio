@@ -41,6 +41,33 @@ SOC analyst for a Canadian cybersecurity firm, handling threat detection, incide
 - VT Extension (browser extension, Manifest V3): right-click a selected IP address, URL, file hash or domain to check it on VirusTotal. https://github.com/muhammad1502/vt-extension
 - VT Checker for Android: adds "Check on VirusTotal" to the Android text-selection menu for IP addresses, domains and URLs. https://github.com/muhammad1502/vt-checker-android
 
+## GitHub repositories (public)
+### Own projects
+- Hunt Library (ES|QL, KQL, Sigma, Python): Threat-hunt packs for attacks in the news, each with ES|QL and KQL hunts, Sigma rules, sourced indicators, triage steps and hardening. https://github.com/muhammad1502/hunt-library
+- GitLab Triage Accelerator (JavaScript, Manifest V3): Browser extension that comments, labels, assigns and closes a GitLab issue in one click or keyboard shortcut. https://github.com/muhammad1502/gitlab-automator
+- VT Checker for Android (Kotlin, Android): Adds Check on VirusTotal to the text-selection menu and Share sheet, and points out common scam-link tricks before you check. https://github.com/muhammad1502/vt-checker-android
+- VT Extension (JavaScript, Manifest V3): Right-click a selected IP address, URL, hash or domain to look it up on VirusTotal. https://github.com/muhammad1502/vt-extension
+- Plainframe (JavaScript, Android): Removes location, camera, AI generation and Content Credentials metadata from photos and videos on your own device. Nothing is uploaded. https://github.com/muhammad1502/plainframe
+- Decant (TypeScript, Android): Converts documents, images, video, audio, spreadsheets, archives and fonts in the browser, without uploading the files. https://github.com/muhammad1502/decant
+- engineering-kit (Python): A decision log, risk register and project charter, with a checker that fails the build when they stop being true. https://github.com/muhammad1502/engineering-kit
+- apple-web-design (React, TypeScript, Playwright): The design system, starter site and test suite this site is built on, packaged as a Claude skill. https://github.com/muhammad1502/apple-web-design
+- Portfolio (React, TypeScript, Vite): The source of this site. https://github.com/muhammad1502/portfolio
+- Icon Atelier (Kotlin, Android): Android app that makes an icon set from the apps on your phone, then builds and installs it as an icon pack. https://github.com/muhammad1502/icon-atelier-app
+- S25 Launcher (Kotlin, Android): A personal home screen for the Galaxy S25 Ultra with an iOS-inspired look, folders, widgets and search. https://github.com/muhammad1502/s25-launcher
+- FocusBlocker (Kotlin, Android): Blocks notifications from chosen Android apps and restores the missed ones when blocking is turned off. https://github.com/muhammad1502/FocusBlocker
+- Link Opener Pro (JavaScript, Manifest V3): Chrome extension that opens every link on a page matching your saved phrases in background tabs. https://github.com/muhammad1502/link-opener
+- LeadMiner CRM (Python, React, SQLite): Collects business listings from Google Maps into a local lead database with a web dashboard. https://github.com/muhammad1502/lead_miner
+- QuackWash (Next.js): An early landing page for a home-cleaning booking service. https://github.com/muhammad1502/QuackWashProject
+- fcc-javascript (JavaScript): A first JavaScript practice file. https://github.com/muhammad1502/fcc-javascript
+### University
+- Islamabad Road Safety Atlas (PostGIS, Flask, MapLibre GL JS): Final project with two classmates: crash hotspots, ranked high-risk road sections and spatial query tools for Islamabad. https://github.com/muhammad1502/Islamabad-Road-Safety-Atlas
+- Kohat Banks and ATMs (PostGIS, Express, Leaflet): Midterm project: bank branches and ATMs in Kohat District, with tehsil lookup and nearest-point search. https://github.com/muhammad1502/Kohat-Banks-ATMs-Web-GIS
+- Deosai vegetation map (Google Earth Engine, ArcGIS): Lab 4: where vegetation grew in Deosai National Park in summer 2026, from Sentinel-2 NDVI. https://github.com/muhammad1502/Deosai-Vegetation-Web-GIS-Lab-Assignment-4
+- E-11 Health Facilities (PostGIS, Express, Leaflet): Assignment 3: hospitals and diagnostic laboratories in sector E-11, Islamabad. https://github.com/muhammad1502/webgis-assignment-3
+- Islamabad Weather Map (MapLibre GL JS): Lab 3: current weather at three places in Islamabad from the Open-Meteo API. https://github.com/muhammad1502/Islamabad-Weather-Web-GIS-Lab-Assignment-3
+- Islamabad Parks (PostGIS, Express, Leaflet): Lab 2: a database-driven map of 28 park facilities in Islamabad, with sign-in editing. https://github.com/muhammad1502/Islamabad-Parks-Web-GIS-Lab-Assignment-2
+- Pakistan Atlas (Leaflet): Lab 1: an interactive map of 20 cities and 20 weather stations in Pakistan. https://github.com/muhammad1502/Pakistan-Interactive-Web-GIS-Lab-Assignment-1
+
 ## Skills
 - Security operations: Elastic Security (SIEM and EDR), incident response, alert triage and triage automation, phishing analysis with Perception Point, dark web and leaked credential monitoring with NordStellar, IOC hunting, OSINT
 - Threat detection: MITRE ATT&CK mapping, TTP analysis, Sysmon, Osquery, anomaly detection, Cyber Kill Chain
