@@ -27,6 +27,8 @@ export default function App() {
   const { mode, toggle } = useThemeMode();
   const [openEntry, setOpenEntry] = useState<ResumeEntry | null>(null);
   const [paletteOpen, setPaletteOpen] = useState(false);
+  // The control the palette was opened from, so it grows out of it; null when opened by keyboard.
+  const [paletteFrom, setPaletteFrom] = useState<HTMLElement | null>(null);
   useSpotlight();
   useScrollEffects();
 
@@ -35,6 +37,7 @@ export default function App() {
     const onKey = (e: KeyboardEvent) => {
       if ((e.metaKey || e.ctrlKey) && !e.altKey && !e.shiftKey && e.key.toLowerCase() === 'k') {
         e.preventDefault();
+        setPaletteFrom(null);
         setPaletteOpen((o) => !o);
       }
     };
@@ -47,7 +50,10 @@ export default function App() {
       <a className="skip-link" href="#main">
         Skip to main content
       </a>
-      <GlobalNav mode={mode} onToggleTheme={toggle} onOpenPalette={() => setPaletteOpen(true)} />
+      <GlobalNav mode={mode} onToggleTheme={toggle} onOpenPalette={(from) => {
+          setPaletteFrom(from);
+          setPaletteOpen(true);
+        }} />
       <SectionChips />
 
       <main id="main" tabIndex={-1}>
@@ -196,7 +202,7 @@ export default function App() {
 
       <Footer />
       <BackToTop />
-      <CommandPalette open={paletteOpen} onClose={() => setPaletteOpen(false)} mode={mode} onToggleTheme={toggle} />
+      <CommandPalette open={paletteOpen} from={paletteFrom} onClose={() => setPaletteOpen(false)} mode={mode} onToggleTheme={toggle} />
       <Toaster />
       <DetailsModal entry={openEntry} onClose={() => setOpenEntry(null)} />
     </>

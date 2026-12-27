@@ -1015,6 +1015,82 @@ for (const colorScheme of ['light', 'dark']) {
   await ctx.close();
 }
 
+// ---------- 10b. polish and high-craft transitions ----------
+{
+  // Desktop nav underline sits under the link text at both padding widths.
+  for (const width of [1440, 1024]) {
+    const { ctx, page, errors } = await open({ viewport: { width, height: 900 } });
+    await page.click('.globalnav-list a[href="#skills"]'); await scrollSettled(page); await page.waitForTimeout(600);
+    const u = await page.evaluate(() => {
+      const a = document.querySelector('.globalnav-link.is-current'); const i = document.querySelector('.globalnav-indicator');
+      const pad = parseFloat(getComputedStyle(a).paddingLeft); const ar = a.getBoundingClientRect(); const ir = i.getBoundingClientRect();
+      return { dl: Math.round(ir.left - (ar.left + pad)), dw: Math.round(ir.width - (ar.width - pad * 2)) };
+    });
+    check(Math.abs(u.dl) <= 1 && Math.abs(u.dw) <= 1, `${width}px: nav underline glides under the current link text ` + JSON.stringify(u));
+    check(errors.length === 0, `${width}px nav underline: no errors ` + errors.join('|'));
+    await ctx.close();
+  }
+  const { ctx, page, errors } = await open();
+  // Search expand: from the shortcut button the palette grows out of it; by keyboard it does not.
+  await page.click('.globalnav-kbd'); await page.waitForTimeout(80);
+  const g = await page.evaluate(() => { const d = document.querySelector('dialog.palette'); const k = document.querySelector('.globalnav-kbd').getBoundingClientRect(); const r = { left: d.offsetLeft, top: d.offsetTop }; const [ox, oy] = d.style.transformOrigin.split(' ').map(parseFloat); return { from: d.dataset.from, anims: d.getAnimations().map((a) => a.animationName), ox: Math.round(r.left + ox - (k.left + k.width / 2)), oy: Math.round(r.top + oy - (k.top + k.height / 2)) }; });
+  check(g.from === 'control' && g.anims.includes('palette-grow') && Math.abs(g.ox) <= 2 && Math.abs(g.oy) <= 2, 'palette grows out of the shortcut button ' + JSON.stringify(g));
+  await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+  await page.keyboard.press('Control+k'); await page.waitForTimeout(80);
+  const kb = await page.evaluate(() => ({ from: document.querySelector('dialog.palette').dataset.from ?? null, anims: document.querySelector('dialog.palette').getAnimations().map((a) => a.animationName) }));
+  check(kb.from === null && !kb.anims.includes('palette-grow'), 'palette opened by keyboard does not grow ' + JSON.stringify(kb));
+  await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+  // Toggle squash: pressing the theme button squashes its icon.
+  const tb = await page.locator('.globalnav-theme').boundingBox();
+  await page.mouse.move(tb.x + tb.width / 2, tb.y + tb.height / 2); await page.mouse.down(); await page.waitForTimeout(200);
+  const sq = await page.evaluate(() => getComputedStyle(document.querySelector('.globalnav-theme .theme-icon')).scale);
+  await page.mouse.up(); await page.waitForTimeout(900);
+  const sq2 = await page.evaluate(() => getComputedStyle(document.querySelector('.globalnav-theme .theme-icon')).scale);
+  check(sq === '1.18 0.82' && sq2 === 'none', `theme icon squashes while pressed and springs back (${sq} then ${sq2})`);
+  // Magnetic back-to-top: leans toward the mouse, returns on leave.
+  await page.evaluate(() => window.scrollTo({ top: 3000, behavior: 'instant' })); await page.waitForTimeout(600);
+  const bb = await page.locator('.back-to-top').boundingBox();
+  await page.mouse.move(bb.x + bb.width - 2, bb.y + 2); await page.waitForTimeout(50);
+  const t1 = await page.evaluate(() => document.querySelector('.back-to-top').style.translate);
+  await page.mouse.move(10, 10); await page.waitForTimeout(50);
+  const t2 = await page.evaluate(() => document.querySelector('.back-to-top').style.translate);
+  check(t1 === '6px -6px' && t2 === '', `back-to-top leans toward the pointer and lets go (${t1} / "${t2}")`);
+  check(await page.evaluate(() => getComputedStyle(document.querySelector('.whoami')).fontVariantNumeric) === 'slashed-zero', 'terminal line uses slashed zeros');
+  check(errors.length === 0, 'polish desktop: no errors ' + errors.join('|'));
+  await ctx.close();
+}
+{
+  const { ctx, page, errors } = await open({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true });
+  // Pill glide: one pill sits under the current chip.
+  await page.evaluate(() => document.getElementById('certifications').scrollIntoView({ behavior: 'instant' })); await page.waitForTimeout(900);
+  const p = await page.evaluate(() => { const pill = document.querySelector('.section-chips-pill').getBoundingClientRect(); const cur = document.querySelector('.section-chip.is-current span').getBoundingClientRect(); return { dx: Math.round(pill.left - cur.left), dw: Math.round(pill.width - cur.width), dy: Math.round(pill.top - cur.top), dh: Math.round(pill.height - cur.height), glide: document.querySelector('.section-chips-track').hasAttribute('data-glide') }; });
+  check(p.glide && Math.abs(p.dx) <= 1 && Math.abs(p.dw) <= 1 && Math.abs(p.dy) <= 1 && Math.abs(p.dh) <= 1, 'chip pill glides to the current chip ' + JSON.stringify(p));
+  // Origin-aware menu: grows from the menu button and fades as one piece.
+  const m0 = await page.evaluate(() => { const f = getComputedStyle(document.querySelector('.globalnav-flyout')); return { scale: f.scale, origin: f.transformOrigin }; });
+  await page.click('.globalnav-menu-toggle'); await page.waitForTimeout(600);
+  const m1 = await page.evaluate(() => ({ scale: getComputedStyle(document.querySelector('.globalnav-flyout')).scale, links: [...document.querySelectorAll('.globalnav-flyout-link')].every((a) => getComputedStyle(a).opacity === '1') }));
+  check(m0.scale === '0.96' && m0.origin.startsWith('368px 0px') && m1.scale === '1' && m1.links, 'phone menu grows from its button as one piece ' + JSON.stringify([m0, m1]));
+  await page.keyboard.press('Escape'); await page.waitForTimeout(400);
+  // Velocity tilt: a fast swipe tilts the project cards, which settle flat.
+  await page.evaluate(() => document.getElementById('projects').scrollIntoView({ behavior: 'instant' })); await page.waitForTimeout(500);
+  const tilt = await page.evaluate(async () => {
+    const t = document.querySelector('.projects-track'); let max = 0;
+    for (let i = 1; i <= 8; i++) { t.scrollLeft = i * 40; await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); max = Math.max(max, Math.abs(parseFloat(t.style.getPropertyValue('--tilt')) || 0)); }
+    await new Promise((r) => setTimeout(r, 300));
+    return { max, after: t.style.getPropertyValue('--tilt') };
+  });
+  check(tilt.max > 0 && tilt.max <= 8 && tilt.after === '0deg', 'project cards tilt with swipe speed and settle flat ' + JSON.stringify(tilt));
+  check(errors.length === 0, 'polish phone: no errors ' + errors.join('|'));
+  await ctx.close();
+}
+{
+  const { ctx, page } = await open({ viewport: { width: 390, height: 844 }, reducedMotion: 'reduce' });
+  await page.evaluate(() => document.getElementById('projects').scrollIntoView({ behavior: 'instant' })); await page.waitForTimeout(300);
+  const r = await page.evaluate(async () => { const t = document.querySelector('.projects-track'); t.scrollLeft = 200; await new Promise((res) => setTimeout(res, 100)); return { tilt: t.style.getPropertyValue('--tilt'), flyout: getComputedStyle(document.querySelector('.globalnav-flyout')).scale }; });
+  check(r.tilt === '' && r.flyout === 'none', 'reduced motion: no tilt, menu does not scale ' + JSON.stringify(r));
+  await ctx.close();
+}
+
 // ---------- 11. print route unaffected ----------
 {
   const { ctx, page, errors } = await open();

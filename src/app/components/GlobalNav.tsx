@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import type { CSSProperties, MouseEvent } from 'react';
+import type { MouseEvent } from 'react';
 import { ArrowDownToLine } from 'lucide-react';
 import { ThemeIcon } from './ThemeIcon';
 import { profile } from './resume-data';
@@ -11,7 +11,7 @@ import { useActiveSection } from '../lib/useActiveSection';
 interface GlobalNavProps {
   mode: ThemeMode;
   onToggleTheme: () => void;
-  onOpenPalette: () => void;
+  onOpenPalette: (from: HTMLElement) => void;
 }
 
 
@@ -47,7 +47,9 @@ export function GlobalNav({ mode, onToggleTheme, onOpenPalette }: GlobalNavProps
       }
       const lr = list.getBoundingClientRect();
       const r = link.getBoundingClientRect();
-      setIndicator({ x: r.left - lr.left + 8, w: r.width - 16 });
+      // Inset by the link's own padding, which is tighter at tablet widths.
+      const pad = parseFloat(getComputedStyle(link).paddingLeft);
+      setIndicator({ x: r.left - lr.left + pad, w: r.width - pad * 2 });
     };
     place();
     window.addEventListener('resize', place);
@@ -136,7 +138,7 @@ export function GlobalNav({ mode, onToggleTheme, onOpenPalette }: GlobalNavProps
           <button
             type="button"
             className="globalnav-icon globalnav-kbd"
-            onClick={onOpenPalette}
+            onClick={(e) => onOpenPalette(e.currentTarget)}
             aria-label="Quick actions"
             aria-keyshortcuts="Control+K Meta+K"
             title={`Quick actions (${isApple ? '⌘K' : 'Ctrl+K'})`}
@@ -145,7 +147,7 @@ export function GlobalNav({ mode, onToggleTheme, onOpenPalette }: GlobalNavProps
           </button>
           <button
             type="button"
-            className="globalnav-icon"
+            className="globalnav-icon globalnav-theme"
             onClick={() => {
               haptic();
               onToggleTheme();
@@ -185,14 +187,13 @@ export function GlobalNav({ mode, onToggleTheme, onOpenPalette }: GlobalNavProps
 
       <div id="globalnav-flyout" ref={flyoutRef} className="globalnav-flyout">
         <ul>
-          {sections.map((s, i) => (
+          {sections.map((s) => (
             <li key={s.id}>
               <a
                 className={`globalnav-flyout-link${active === s.id ? ' is-current' : ''}`}
                 href={`#${s.id}`}
                 aria-current={active === s.id ? 'location' : undefined}
                 onClick={close}
-                style={{ '--i': i } as CSSProperties}
               >
                 {s.label}
               </a>
