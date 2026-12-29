@@ -1114,6 +1114,23 @@ for (const colorScheme of ['light', 'dark']) {
   await ctx.close();
 }
 
+// ---------- 10e. /decant share page: tags for link previews, people sent on to the app ----------
+{
+  const app = 'https://decant.mabddullah.workers.dev/';
+  const html = await (await fetch(BASE + 'decant')).text();
+  check(html.includes('og:url" content="https://mabddullah.vercel.app/decant"') && html.includes('og:image" content="https://mabddullah.vercel.app/decant/og.png"') && !html.includes('rel="canonical"'), 'decant page: share tags use full Vercel addresses');
+  check((await fetch(BASE + 'decant/og.png')).headers.get('content-type') === 'image/png', 'decant page: share image is served');
+  const ctx = await browser.newContext(); const page = await ctx.newPage();
+  await page.route(app, (r) => r.fulfill({ contentType: 'text/html', body: '<h1>app</h1>' }));
+  await page.goto(BASE + 'decant', { waitUntil: 'commit' }); await page.waitForURL(app, { timeout: 5000 }).catch(() => {});
+  check(page.url() === app, 'decant page: visitors go on to Decant ' + page.url());
+  await ctx.close();
+  const plain = await browser.newContext({ javaScriptEnabled: false }); const p2 = await plain.newPage();
+  await p2.goto(BASE + 'decant');
+  check(await p2.getByRole('link', { name: 'Open Decant' }).getAttribute('href') === app, 'decant page: a link works without JavaScript');
+  await plain.close();
+}
+
 // ---------- 11. print route unaffected ----------
 {
   const { ctx, page, errors } = await open();
